@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Poliladron, modo Dios</title>
+<meta name="claude:search" content="App en español para el anfitrión de Poliladron, el juego de cartas también conocido como Mafia, Asesino, El pueblo duerme u Hombres Lobo. Registra jugadores, reparte roles, guía noches, días y votaciones con seis estilos de narración, con sorteo en la app o cartas físicas de mazo francés o español, y guarda el historial. De noche la pantalla es color vino y de día, durazno.">
+<meta name="theme-color" content="#2b0b1d">
+<style>
+@font-face{font-family:Figtree;font-weight:400;font-display:swap;src:url(fonts/figtree-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:Figtree;font-weight:600;font-display:swap;src:url(fonts/figtree-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:Figtree;font-weight:800;font-display:swap;src:url(fonts/figtree-latin-800-normal.woff2) format('woff2')}
+@font-face{font-family:Gloock;font-display:swap;src:url(fonts/gloock-latin-400-normal.woff2) format('woff2')}
+:root{color-scheme:dark;--bg:#2b0b1d;--panel:#3f152b;--ink:#fdeee6;--dim:#dcb6bb;--ac:#ff5a60;--on:#2b0b1d;--line:#75364f}
+:root[data-ph=day]{color-scheme:light;--bg:#ffcfb3;--panel:#fff0e5;--ink:#2b0b1d;--dim:#6a3444;--ac:#b9152d;--on:#fff;--line:#dd9a80}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;min-height:100%}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;transition:background .6s;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3,p{margin:0}h1,h2,.say{font-family:Gloock,Georgia,serif;font-weight:400;line-height:1.1}
+h2{font-size:32px}h3{font-size:17px;font-weight:800}
+#app{max-width:640px;margin:auto;min-height:100dvh;display:flex;flex-direction:column;gap:18px;padding:max(14px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left))}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border:0;border-radius:12px;background:var(--panel);padding:10px 16px;font-weight:600}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.go{background:var(--ac);color:var(--on);font-weight:800;font-size:18px;min-height:56px;width:100%}
+.txt{background:none;text-decoration:underline;text-underline-offset:4px}
+input,select,textarea{width:100%;min-height:48px;background:var(--panel);border:1.5px solid var(--line);border-radius:12px;padding:10px 14px;font-size:16px}
+.row{display:flex;gap:10px;align-items:center}.row>.x{flex:1}.wrap{flex-wrap:wrap}
+.dim{color:var(--dim)}.sm{font-size:14px}
+.foot{margin-top:auto;display:grid;gap:8px;position:sticky;bottom:0;background:var(--bg);padding:12px 0 max(4px,env(safe-area-inset-bottom));transition:background .6s}
+.list{display:grid}.list>*{border-top:1px solid var(--line);padding:12px 0}.list>*:last-child{border-bottom:1px solid var(--line)}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.hero{margin:calc(-1*max(14px,env(safe-area-inset-top))) calc(50% - 50vw) 0}.hero svg{display:block;width:100%;height:min(46vh,420px)}
+.home h1{font-size:clamp(44px,14vw,68px)}
+.step{gap:6px}.step button{flex:1;padding:8px 4px;font-size:14px;background:none;border-bottom:3px solid var(--line);border-radius:0;color:var(--dim)}.step [aria-current]{border-color:var(--ac);color:var(--ink)}
+.chip{display:inline-flex;align-items:center;gap:6px;background:var(--panel);border-radius:12px;padding-left:14px;font-weight:600}.chip button{padding:0;width:44px;background:none}
+.card{flex:none;width:44px;height:60px;border-radius:7px;background:#fff8f0;color:#2b0b1d;display:grid;place-content:center;text-align:center;font:22px/1 Gloock,Georgia,serif;box-shadow:0 2px 0 #0003}.card.r{color:#c4162f}.card span{font-size:18px}.card.es{width:54px}.card.es span{font:600 13px/1.2 Figtree,sans-serif}
+.deck{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:16px 8px}.deck>div{display:grid;justify-items:center;gap:6px;text-align:center;font-weight:600;overflow-wrap:anywhere}
+.num{display:flex;align-items:center;gap:2px}.num b{width:26px;text-align:center;font-size:18px}.num button{width:44px;padding:0;font-size:22px}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.opts button{text-align:left;border:2px solid transparent;line-height:1.3}.opts .on{border-color:var(--ac);background:none}.opts small{display:block;font-weight:400;color:var(--dim);font-size:14px}
+.top{display:flex;align-items:center;gap:4px}.top b{flex:1;font-size:17px}.top button{padding:8px 11px;font-size:14px}
+.bar{height:4px;background:var(--line);border-radius:2px;margin-top:-10px}.bar i{display:block;height:100%;background:var(--ac);border-radius:2px;transition:width .3s}
+.say{font-size:clamp(25px,7vw,34px);line-height:1.22;white-space:pre-line;animation:in .4s}@keyframes in{from{opacity:0;transform:translateY(8px)}}
+.priv{background:var(--panel);border-radius:16px;padding:16px;display:grid;gap:12px}
+.priv>button{background:var(--bg)}
+.tg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.tg button{background:var(--bg);border:2px solid var(--line);min-height:52px;overflow-wrap:anywhere;line-height:1.2}.tg .on{background:var(--ac);border-color:var(--ac);color:var(--on)}.tg .all{grid-column:1/-1}
+.verdict{font-size:20px;font-weight:800;border-radius:12px;padding:14px;background:var(--ink);color:var(--bg)}
+#clock{font:clamp(76px,25vw,120px)/1 Gloock,Georgia,serif;text-align:center;font-variant-numeric:tabular-nums}
+.dead{opacity:.6}.dead h3{text-decoration:line-through}
+.flip{aspect-ratio:5/7;width:min(260px,72vw);margin:auto;border-radius:20px;display:grid;place-content:center;justify-items:center;gap:10px;text-align:center;padding:20px;background:var(--ac);color:var(--on);font-size:18px;user-select:none;-webkit-user-select:none;touch-action:none}
+.flip.up{background:#fff8f0;color:#2b0b1d}.flip .say{font-size:34px}.flip p{font-weight:400;font-size:16px}
+dialog{border:0;padding:0;margin:auto auto 0;width:min(640px,100%);max-width:100%;max-height:88dvh;background:var(--bg);color:var(--ink);border-radius:20px 20px 0 0}dialog::backdrop{background:#12030bb8}
+.sheet{padding:20px 18px max(24px,env(safe-area-inset-bottom));display:grid;gap:16px}
+@media(min-width:700px){dialog{margin:auto;border-radius:20px}}
+label.sw{display:flex;gap:12px;align-items:center;min-height:48px;cursor:pointer}label.sw span{flex:1}label.sw input{width:26px;height:26px;min-height:0;accent-color:var(--ac)}
+details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<dialog id="dlg" aria-label="Panel"><div class="sheet" id="sheet"></div></dialog>
+<script>
+{
+/* ================= Roles =================
+   En los textos: [singular|plural] se resuelve según la cantidad. */
+const ROLES={
+ asesino:{n:'Asesino',p:'Asesinos',c:'A♠',team:'mal',d:'De noche elige una víctima junto a sus cómplices. Gana cuando igualan al resto.'},
+ policia:{n:'Policía',p:'Policías',c:'K♦',team:'pueblo',d:'Cada noche señala a alguien y Dios le indica si es asesino.'},
+ medico:{n:'Médico',p:'Médicos',c:'J♥',team:'pueblo',d:'Cada noche salva a una persona. Puede salvarse a sí mismo.'},
+ prostituta:{n:'Prostituta',p:'Prostitutas',c:'Q♥',team:'pueblo',d:'Cada noche visita a alguien. El efecto se elige en las reglas.'},
+ carnicero:{n:'Carnicero',p:'Carniceros',c:'K♣',team:'pueblo',d:'Su poder se elige en las reglas.'},
+ cupido:{n:'Cupido',p:'Cupidos',c:'2♥',team:'pueblo',d:'La primera noche enamora a dos. Si muere uno, muere el otro.'},
+ vengador:{n:'Vengador',p:'Vengadores',c:'J♠',team:'pueblo',d:'Si muere, se lleva a alguien con él.'},
+ alcalde:{n:'Alcalde',p:'Alcaldes',c:'K♥',team:'pueblo',d:'Su voto vale doble.'},
+ bufon:{n:'Bufón',p:'Bufones',c:'Jo',team:'bufon',d:'Gana si el pueblo lo elimina en una votación.'},
+ pueblo:{n:'Pueblo',p:'Pueblo',c:'7♣',team:'pueblo',d:'No despierta de noche. Su arma es debatir y votar.'}
+};
+const ORDER=['cupido','prostituta','asesino','carnicero','medico','policia'];
+const ONE=['cupido','carnicero','prostituta','policia','medico','alcalde','bufon','vengador'];
+const BUTCH={once:['Un solo golpe','Una vez por partida puede matar de noche. Juega con el pueblo.'],mute:['Corta lenguas','Cada noche elige a alguien que no podrá hablar durante el día.'],solo:['Va por su cuenta','Mata todas las noches y gana si queda último.']};
+const PROST={block:['Anula','La persona visitada pierde su acción esa noche.'],protect:['Protege','La persona visitada no puede morir esa noche.']};
+
+/* ================= Guiones ================= */
+const TONES={
+basico:{n:'Básico',d:'Claro y directo',
+ intro:'Bienvenidos. Cada uno tiene un rol secreto. No muestren su carta.',
+ sleep:['Es de noche. Todos cierran los ojos.'],
+ wake:'{R}, abr[í|an] los ojos.',
+ ask:{asesino:'[Elegí|Elijan] a quién matar.',policia:'Señal[á|en] a quién investigar.',medico:'Señal[á|en] a quién salvar.',prostituta:'Señal[á|en] a quién visitar.',carnicero:'Elegí a tu víctima.',cupido:'Señal[á|en] a los dos enamorados.',x:'[Hacé|Hagan] tu elección.'},
+ close:'{R}, [cerrá|cierren] los ojos.',
+ dawn0:['Es de día. Abran los ojos. Esta noche no murió nadie.'],dawn:['Es de día. Abran los ojos. Esta noche [murió|murieron] {N}.'],
+ day:'Empieza el debate. ¿Quién es el asesino?',vote:'Terminó el debate. A la cuenta de tres, señalen a quien quieran eliminar.',
+ out:'El pueblo decidió. {N} queda fuera.',tie:'No hubo acuerdo. Hoy no sale nadie.',avenge:'{N} era el vengador. Antes de irse, elegí a quién te llevás.'},
+minimal:{n:'Minimalista',d:'Lo mínimo, ritmo rápido',
+ intro:'Miren su carta. Silencio.',sleep:['Noche. Ojos cerrados.'],wake:'{R}.',
+ ask:{asesino:'¿Víctima?',policia:'¿Sospechoso?',medico:'¿A quién salv[ás|an]?',prostituta:'¿A quién visit[ás|an]?',carnicero:'¿A quién?',cupido:'¿Qué pareja?',x:'¿A quién?'},
+ close:'A dormir.',dawn0:['Día. Nadie murió.'],dawn:['Día. [Murió|Murieron] {N}.'],
+ day:'Debatan.',vote:'Voten.',out:'{N}, afuera.',tie:'Nadie sale.',avenge:'{N}: ¿a quién te llevás?'},
+detallado:{n:'Detallado',d:'Explica todo, ideal si hay novatos',
+ intro:'Bienvenidos al pueblo. Entre ustedes hay asesinos infiltrados. De noche actúan los roles especiales. De día todos debaten y votan a un sospechoso. Miren su carta, memoricen su rol y no se la muestren a nadie.',
+ sleep:['Cae la noche. Cierren los ojos y bajen la cabeza. Desde ahora no se habla: abran los ojos solo cuando yo nombre su rol.'],
+ wake:'{R}, abr[í|an] los ojos en silencio.',
+ ask:{asesino:'[Señalá|Pónganse de acuerdo con señas y señalen] a una sola víctima.',policia:'Señal[á|en] a la persona que [querés|quieren] investigar. Si es asesino, voy a asentir con la cabeza.',medico:'Señal[á|en] a quien [querés|quieren] salvar. Si la atacan esta noche, va a sobrevivir.',prostituta:'Señal[á|en] a la persona que [querés|quieren] visitar esta noche.',carnicero:'Señalá a tu elegido de esta noche. Si no querés actuar, negá con la cabeza.',cupido:'Señal[á|en] a dos personas. Quedan enamoradas: si una muere, la otra también.',x:'Señal[á|en] a la persona que elij[as|an], sin hacer ruido.'},
+ close:'Perfecto, ya lo vi. {R}, [volvé|vuelvan] a cerrar los ojos.',
+ dawn0:['Amanece en el pueblo. Pueden abrir los ojos. Tenemos suerte: esta noche no murió nadie. Piensen por qué.'],dawn:['Amanece en el pueblo. Pueden abrir los ojos. Lamentablemente, esta noche [murió|murieron] {N}. Desde ahora no [puede|pueden] hablar ni votar.'],
+ day:'Comienza el debate. Digan de quién sospechan y por qué. Cualquiera puede mentir sobre su rol.',vote:'Se terminó el tiempo. Cuando cuente tres, cada jugador vivo señala a una sola persona. Quien reciba más votos queda eliminado.',
+ out:'Con la mayoría de los votos, {N} queda fuera del juego. Ya no puede hablar ni dar pistas.',tie:'No hay mayoría, así que hoy nadie queda eliminado. El pueblo vuelve a dormir con los asesinos adentro.',avenge:'{N} era el vengador. Eso le da un último poder: elegí ahora mismo a una persona para que se vaya con vos.'},
+terror:{n:'Terror',d:'Lento, oscuro, con pausas',
+ intro:'Cierren las puertas. Apaguen las luces.\nAlguien en esta mesa ya decidió quién no va a ver el amanecer.',
+ sleep:['La última vela se apaga. Cierren los ojos… y no los abran, escuchen lo que escuchen.','Otra vez la oscuridad. Hay sillas vacías en la mesa. Cierren los ojos.','El reloj se detuvo a la misma hora que anoche. Cierren los ojos. Respiren despacio.'],
+ wake:'Algo se mueve en la oscuridad.\n{R}… abr[í|an] los ojos.',
+ ask:{asesino:'¿De quién es la respiración que [querés|quieren] apagar esta noche?',policia:'Hay un monstruo con cara de amigo. ¿A quién ilumin[ás|an] con la linterna?',medico:'Hay sangre bajo una puerta. ¿Cuál abr[ís|en]?',prostituta:'Alguien no debería dormir solo esta noche. ¿A qué puerta golpe[ás|an]?',carnicero:'El gancho se balancea. El delantal todavía está húmedo. ¿Para quién afil[ás|an]?',cupido:'Dos corazones, una sola tumba. ¿A quiénes conden[ás|an] a amarse?',x:'La sombra espera una orden. ¿A quién señal[ás|an]?'},
+ close:'Que nadie [te|los] haya oído.\n{R}, [volvé|vuelvan] a la oscuridad.',
+ dawn0:['Amanece. Hay marcas de uñas en una puerta… pero están todos. Esta vez.','Abran los ojos. Cuéntense. No falta nadie. Lo que vino anoche va a volver con hambre.'],
+ dawn:['Abran los ojos. Hay una cama fría.\n{N} no [despertó|despertaron].','Amanece, y el olor llega antes que la luz.\nEncontraron a {N}.','Los perros dejaron de ladrar a las tres.\nA esa hora se [fue|fueron] {N}.'],
+ day:'El asesino está sentado con ustedes. Les está sosteniendo la mirada. Hablen… antes de que oscurezca.',vote:'El pueblo quiere sangre. Levanten la mano y señalen a quien va a pagar por esto.',
+ out:'Se llevan a {N}. Nadie mira hacia atrás.',tie:'Ninguno se animó. El sol baja, y él sigue entre ustedes.',avenge:'{N} no se va en soledad. Con la última fuerza, te aferrás a un brazo. ¿De quién es?'},
+misterio:{n:'Misterio',d:'Policial, con pistas e intriga',
+ intro:'Un sobre sin remitente los reunió esta noche. Adentro había una carta. Todos tienen un secreto, y uno de ellos es un crimen.',
+ sleep:['Las luces de la mansión se apagan una por una. Cierren los ojos.','Se corta la luz por segunda vez. Demasiada casualidad. Cierren los ojos.','La niebla tapa las ventanas. Alguien ya conoce el final. Cierren los ojos.'],
+ wake:'Se oye un paso en el pasillo.\n{R}, abr[í|an] los ojos.',
+ ask:{asesino:'El plan estaba escrito. Solo falta un nombre. ¿Cuál?',policia:'Hay una coartada que no cierra. ¿De quién sospech[ás|an]?',medico:'Una copa huele a almendras amargas. ¿A quién se la quit[ás|an] de la mano?',prostituta:'Una llave aparece bajo la puerta. ¿Qué habitación visit[ás|an]?',carnicero:'Falta un cuchillo en la cocina. ¿A quién busc[ás|an]?',cupido:'Dos cartas de amor, sin firma. ¿A quiénes se las env[iás|ían]?',x:'Una pieza del rompecabezas está en tus manos. ¿A quién señal[ás|an]?'},
+ close:'La puerta se cierra sin ruido.\n{R}, [cerrá|cierren] los ojos.',
+ dawn0:['Amanece. Hay un vidrio roto y ninguna víctima. Alguien falló, o alguien ayudó. Abran los ojos.','Abran los ojos. El desayuno está servido y no falta ningún invitado. ¿Qué salió mal anoche?'],
+ dawn:['Abran los ojos. En la biblioteca, junto a un reloj detenido, [apareció|aparecieron] {N}.','Amanece. El desayuno está servido, pero [sobra|sobran] sillas.\n{N} no [bajó|bajaron].'],
+ day:'Nadie sale de la mansión. Revisen las coartadas: ¿quién habló de más y quién calló demasiado?',vote:'Es hora de cerrar el caso. Señalen al culpable.',
+ out:'El dedo del pueblo apunta a {N}. Caso cerrado… ¿o no?',tie:'Sin pruebas no hay culpable. El caso sigue abierto.',avenge:'{N} dejó un último sobre con un nombre adentro. ¿Cuál es?'},
+divertido:{n:'Divertido',d:'Humor y cargadas',
+ intro:'Bienvenidos al único pueblo donde matan gente todas las noches y nadie se muda.\nMiren su carta y pongan cara de póker. Mejor que esa.',
+ sleep:['A dormir. Ojos cerrados, y el que espía paga la pizza.','Segundo round de siesta. Cierren los ojos, y sin roncar que se escucha.','Otra noche en este pueblo sin seguridad privada. Ojitos cerrados.'],
+ wake:'{R}, arriba. Abr[í|an] los ojos sin hacer crujir la silla.',
+ ask:{asesino:'¿Quién [te|les] cayó mal hoy? Señal[á|en], con cariño.',policia:'¿A quién le ve[s|n] cara de culpable? Vale guiarse por el peinado.',medico:'¿A quién [atendés|atienden]? Hoy no se cobra el bono.',prostituta:'¿A quién le toc[ás|an] el timbre? Ojalá haya ordenado la casa.',carnicero:'¿Un kilo de quién va[s|n] a llevar?',cupido:'Arm[á|en] la parejita. No importa si pega: después se quejan.',x:'[Te|Les] toca brillar. ¿A quién [elegís|eligen]?'},
+ close:'Listo, qué nivel. {R}, a la cama.',
+ dawn0:['¡Arriba! No murió nadie. O el médico es un crack o los asesinos se quedaron dormidos.','Buen día. Están todos vivos, lo cual es bastante raro para este pueblo.'],
+ dawn:['¡Buen día! Bueno, no para todos: {N} no [desayuna|desayunan].','Arriba, dormilones. Menos {N}, que [sigue|siguen] de largo.'],
+ day:'Se abre el debate. Acusen sin pruebas, como en cualquier asado familiar.',vote:'Basta de chamuyo. A la cuenta de tres, señalen. Sin mirar qué hace el de al lado.',
+ out:'{N}, fue un placer. Pasá por la cocina a buscar tu premio consuelo.',tie:'Tanto gritar para no decidir nada. Mañana seguimos.',avenge:'{N} se va, pero se lleva un souvenir. ¿A quién?'}
+};
+const WIN={pueblo:['Ganó el pueblo','No queda ningún asesino.'],mal:['Ganaron los asesinos','Ya son tantos como el resto. Nadie puede detenerlos.'],solo:['Ganó el carnicero','Quedó de pie cuando cayeron los demás.'],bufon:['Ganó el bufón','Quería que lo votaran, y lo votaron.'],amor:['Ganaron los enamorados','Solo quedaron ellos dos.'],nadie:['No ganó nadie','La partida terminó sin ganador.']};
+
+/* ================= Estado ================= */
+const KEY='poliladron-v1',$=i=>document.getElementById(i),app=$('app'),dlg=$('dlg');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
+const uid=()=>Math.random().toString(36).slice(2,9);
+const fresh=()=>({view:'home',tab:0,roster:[],sel:[],hist:[],g:null,
+ cfg:{tone:'detallado',secs:180,reveal:true,medRepeat:false,butcher:'once',prost:'block',deal:'app',deck:'fr',ident:'night',counts:null,custom:[]}});
+let S=fresh(),undo=[],sheet=null,peek=false,showAdd=false;
+const load=()=>{try{const s=JSON.parse(localStorage.getItem(KEY));if(s?.cfg){const d=fresh().cfg;s.cfg={...d,...s.cfg};if(s.g)s.g.cfg={...d,...s.g.cfg};return s}}catch{}};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
+const cfg=()=>S.g?.cfg||S.cfg;
+const role=id=>ROLES[id]||(cfg().custom.find(c=>c.id===id))||S.cfg.custom.find(c=>c.id===id)||ROLES.pueblo;
+const rdesc=id=>id==='carnicero'?BUTCH[cfg().butcher][1]:id==='prostituta'?'Cada noche visita a alguien. '+PROST[cfg().prost][1]:role(id).d;
+const team=p=>p.role==='carnicero'&&cfg().butcher==='solo'?'solo':role(p.role).team;
+const pl=(s,n)=>s.replace(/\[([^|\]]*)\|([^\]]*)\]/g,(_,a,b)=>n>1?b:a);
+const join=a=>a.length<2?a[0]||'':a.slice(0,-1).join(', ')+' y '+a.at(-1);
+const P=id=>S.g.players.find(p=>p.id===id);
+const alive=()=>S.g.players.filter(p=>p.alive);
+const T=()=>TONES[cfg().tone];
+const vary=a=>a[(S.g.round-1)%a.length];
+const ES={asesino:'1 espada',policia:'12 oro',medico:'11 copa',prostituta:'10 copa',carnicero:'12 basto',cupido:'2 copa',vengador:'11 espada',alcalde:'12 copa',bufon:'Jo',pueblo:'5 basto'};
+const physical=()=>cfg().deal==='cards',spanish=()=>physical()&&cfg().deck==='es';
+/* Carta sugerida para la copia número i de un rol */
+const cardOf=(id,i=0)=>{const cu=cfg().custom.findIndex(c=>c.id===id),es=spanish(),S4=es?['espada','basto','oro','copa']:['♠','♣','♥','♦'],j=x=>es?x+' '+S4[i%4]:x+S4[i%4];
+ if(id==='asesino'&&i<4)return j(es?'1':'A');if(id==='pueblo'&&physical()){const v=es?[4,5,6,7]:[4,5,6,7,8,9];return j(v[Math.floor(i/4)%v.length])}if(cu>=0)return physical()&&cu<2?j(es?['3','2'][cu]:['3','10'][cu]):'★';return es?ES[id]:role(id).c};
+const card=(id,i)=>{const c=cardOf(id,i);if(c.includes(' ')){const [a,b]=c.split(' ');return `<div class="card es ${/oro|copa/.test(b)?'r':''}" aria-hidden="true">${a}<span>${b}</span></div>`}const r=/[♥♦]/.test(c);return `<div class="card ${r?'r':''}" aria-hidden="true">${c==='Jo'?'Jo':c==='★'?'★':c.slice(0,-1)+`<span>${c.at(-1)}\uFE0E</span>`}</div>`};
+const mark=()=>{undo.push(JSON.stringify(S.g));if(undo.length>60)undo.shift()};
+
+/* ================= Audio: voz y ambiente ================= */
+let ac,wind;
+const speak=t=>{const s=self.speechSynthesis;if(!s)return;s.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='es-AR';
+ const v=s.getVoices();u.voice=v.find(x=>/es[-_]AR/i.test(x.lang))||v.find(x=>/es[-_](MX|US|419)/i.test(x.lang))||v.find(x=>/^es/i.test(x.lang))||null;
+ u.rate={terror:.78,misterio:.88,detallado:.95}[cfg().tone]||1;u.pitch=cfg().tone==='terror'?.6:cfg().tone==='divertido'?1.15:1;s.speak(u)};
+const ctx=()=>{ac??=new (self.AudioContext||self.webkitAudioContext)();ac.resume();return ac};
+const toggleWind=()=>{try{if(wind){wind.stop();wind=null;return}
+ const c=ctx(),b=c.createBuffer(1,c.sampleRate*4,c.sampleRate),d=b.getChannelData(0);let l=0;for(let i=0;i<d.length;i++){l=(l+.02*(Math.random()*2-1))/1.02;d[i]=l*3.5}
+ const s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain(),o=c.createOscillator(),m=c.createGain();
+ s.buffer=b;s.loop=true;f.type='lowpass';f.frequency.value=480;g.gain.value=.55;o.frequency.value=.09;m.gain.value=260;o.connect(m).connect(f.frequency);s.connect(f).connect(g).connect(c.destination);o.start();s.start();wind=s}catch{wind=null}};
+const bell=()=>{try{const c=ctx();[0,.45,.9].forEach(t=>{const o=c.createOscillator(),g=c.createGain();o.frequency.value=620;g.gain.setValueAtTime(.35,c.currentTime+t);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+t+.8);o.connect(g).connect(c.destination);o.start(c.currentTime+t);o.stop(c.currentTime+t+.8)})}catch{}};
+let lock;const awake=async()=>{try{if(S.g&&S.g.phase!=='end'&&(!lock||lock.released))lock=await navigator.wakeLock.request('screen')}catch{}};
+
+/* ================= Motor del juego ================= */
+const suggest=n=>({asesino:n<7?1:n<12?2:3,policia:1,medico:n>4?1:0,prostituta:n>6?1:0,carnicero:n>7?1:0});
+const counts=()=>S.cfg.counts||suggest(S.sel.length);
+const total=()=>Object.values(counts()).reduce((a,b)=>a+b,0);
+const evils=()=>Object.entries(counts()).reduce((a,[k,v])=>a+(role(k).team==='mal'?v:0),0);
+const setupError=()=>{const n=S.sel.length;if(n<4)return 'Hacen falta al menos 4 jugadores.';if(total()>n)return `Hay ${total()} roles para ${n} jugadores. Quitá ${total()-n}.`;if(!counts().asesino)return 'Tiene que haber al menos un asesino.';if(evils()*2>=n)return 'Hay demasiados asesinos: ganarían al empezar.'};
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const log=t=>S.g.log.push({r:S.g.round,t});
+const newGame=()=>{const pool=Object.entries(counts()).flatMap(([k,v])=>Array(v).fill(k));while(pool.length<S.sel.length)pool.push('pueblo');shuffle(pool);
+ const auto=S.cfg.deal==='app';undo=[];
+ S.g={id:uid(),at:Date.now(),cfg:JSON.parse(JSON.stringify(S.cfg)),phase:'deal',di:0,round:0,step:0,steps:[],pool,picks:{},lovers:[],log:[],pending:[],deaths:[],votes:{},
+  players:S.sel.map((id,i)=>({id,name:S.roster.find(r=>r.id===id).name,role:auto?pool[i]:null,alive:true}))};S.view='game'};
+const holders=r=>S.g.players.filter(p=>p.role===r);
+const silent=r=>!ORDER.includes(r)&&!cfg().custom.find(c=>c.id===r)?.wake;
+const startNight=()=>{const g=S.g;g.round++;g.phase='night';g.step=0;g.picks={};g.deaths=[];g.votes={};g.silenced=null;g.clock=null;
+ const u=g.unk||[],custom=g.cfg.custom.filter(c=>c.wake).map(c=>c.id),quiet=u.filter(silent);
+ g.steps=['sleep',...['cupido',...quiet,...ORDER.slice(1,-1),...custom,'policia'].filter(r=>{if(u.includes(r))return true;const h=holders(r);if(!h.length)return false;if(r==='cupido'&&g.round>1)return false;if(r==='carnicero'&&g.cfg.butcher==='once'&&g.used)return !g.cfg.reveal;return h.some(p=>p.alive)||!g.cfg.reveal})]};
+const blocked=r=>{const g=S.g,t=g.cfg.prost==='block'&&g.picks.prostituta?.[0];if(!t||!holders('prostituta').some(p=>p.alive))return false;const h=holders(r).filter(p=>p.alive);return r!=='prostituta'&&h.length===1&&h[0].id===t};
+const die=(p,how)=>{const g=S.g;if(!p||!p.alive)return;p.alive=false;p.how=how;p.r=g.round;g.deaths.push(p.id);log(`${p.name} (${role(p.role).n}) ${how}`);if(p.role==='vengador')g.pending.push(p.id);
+ if(g.lovers.includes(p.id))die(P(g.lovers.find(x=>x!==p.id)),'murió de amor')};
+const resolveNight=()=>{S.g.players.forEach(p=>p.role??='pueblo');const g=S.g,k=g.picks,can=r=>k[r]?.[0]&&holders(r).some(p=>p.alive)&&!blocked(r);
+ const safe=new Set;if(can('medico'))safe.add(k.medico[0]);if(can('prostituta')&&g.cfg.prost==='protect')safe.add(k.prostituta[0]);
+ g.lastSave=k.medico?.[0]||null;
+ for(const r of g.steps.slice(1))if(k[r]?.length&&holders(r).some(p=>p.alive))log(`${role(r).n}: ${join(k[r].map(i=>P(i).name))}${blocked(r)?' (anulado)':''}`);
+ const hits=[];if(can('asesino'))hits.push([k.asesino[0],'murió a manos de los asesinos']);
+ if(can('carnicero')){if(g.cfg.butcher==='mute')g.silenced=k.carnicero[0];else{hits.push([k.carnicero[0],'murió a manos del carnicero']);g.used=true}}
+ g.saved=[...new Set(hits.filter(h=>safe.has(h[0])).map(h=>h[0]))];g.saved.forEach(i=>log(`${P(i).name} se salvó`));
+ hits.filter(h=>!safe.has(h[0])).forEach(h=>die(P(h[0]),h[1]));
+ if(!g.deaths.length)log('No murió nadie');g.phase='dawn'};
+const winner=()=>{const a=alive(),m=a.filter(p=>team(p)==='mal').length,s=a.filter(p=>team(p)==='solo').length,L=S.g.lovers;
+ if(!a.length)return 'nadie';if(a.length===2&&L.length&&a.every(p=>L.includes(p.id)))return 'amor';
+ if(!m&&!s)return 'pueblo';if(!m&&s&&a.length<=2)return 'solo';if(m&&!s&&m*2>=a.length)return 'mal'};
+const finish=w=>{const g=S.g;g.phase='end';g.winner=w;log(WIN[w][0]);
+ const won=p=>w==='bufon'?p.role==='bufon'&&p.how==='salió por votación':w==='amor'?g.lovers.includes(p.id):team(p)===w;
+ S.hist.unshift({id:g.id,at:g.at,w,rounds:g.round,log:g.log,players:g.players.map(p=>({id:p.id,name:p.name,role:role(p.role).n,won:won(p),alive:p.alive}))});S.hist=S.hist.slice(0,100);if(wind)toggleWind()};
+const advance=next=>{const g=S.g;g.next=next;if(g.pending.length){g.phase='avenge';return}
+ if(g.jester){finish('bufon');return}const w=winner();if(w){finish(w);return}
+ if(next==='day'){g.phase='day';g.votes={};g.clock={left:g.cfg.secs,end:null}}else startNight()};
+const left=()=>{const c=S.g?.clock;return c?c.end?Math.max(0,Math.ceil((c.end-Date.now())/1000)):c.left:0};
+const mmss=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+const targets=r=>{const g=S.g;return alive().filter(p=>r==='asesino'?team(p)!=='mal':r==='medico'?(g.cfg.medRepeat||p.id!==g.lastSave):r==='cupido'?true:p.role!==r)};
+
+/* ================= Pantallas ================= */
+const scene=`<svg viewBox="0 0 800 420" preserveAspectRatio="xMidYMax slice" role="img" aria-label="Pueblo de noche bajo una luna que duerme"><defs><linearGradient id="k" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#5c1236"/><stop offset="1" stop-color="#c23a4c"/></linearGradient><radialGradient id="m" cx=".38" cy=".34" r=".75"><stop stop-color="#fff5e6"/><stop offset="1" stop-color="#ffc4a0"/></radialGradient></defs>
+<path fill="url(#k)" d="M0 0h800v420H0z"/><circle cx="400" cy="178" r="150" fill="#ffb59a" opacity=".16"/><circle cx="400" cy="178" r="116" fill="url(#m)"/><circle cx="455" cy="112" r="15" fill="#f5ad8c" opacity=".55"/><circle cx="330" cy="235" r="11" fill="#f5ad8c" opacity=".55"/>
+<g fill="none" stroke="#5c1236" stroke-width="6" stroke-linecap="round"><path d="M332 172q24 22 48 0M420 172q24 22 48 0M338 184l-7 9M356 190v11M374 184l7 9M426 184l-7 9M444 190v11M462 184l7 9M382 226q18 12 36 0"/></g>
+<path fill="#8d2446" d="M0 316q110-60 230-22t230-16 340 12v130H0z"/>
+<g fill="#5a1435"><path d="M30 420V322l45-38 45 38v98zM150 420v-76l38-30 38 30v76zM560 420v-90l42-34 42 34v90zM672 420V318l48-40 48 40v102z"/><path d="M258 420V300h20v-62l24-44 24 44v62h20v120z"/></g>
+<path fill="#2b0b1d" d="M0 380l70-34 60 34v-24l54-40 54 40v26l60-20 60 26 70-30 60 24v-50l50-42 50 42v44l70-26 60 28 82-32v74H0z"/>
+<g fill="#ffd9a8"><path d="M294 262h16v24h-16zM62 330h24v26H62zM590 344h22v24h-22zM170 366h26v24h-26zM474 372h26v24h-26z"/></g>
+<path fill="#2b0b1d" d="M707 322h26v30h-26z"/><g fill="#ff5a60"><circle cx="714" cy="336" r="3"/><circle cx="726" cy="336" r="3"/></g></svg>`;
+/* ================= Instalación y uso sin conexión ================= */
+const hosted=/^http/.test(location.protocol)&&!/claude/.test(location.hostname),installed=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Mac/.test(navigator.platform)&&navigator.maxTouchPoints>1);
+let ask=null,offline=false;
+const V={
+home(){const g=S.g,on=g&&g.phase!=='end';return `<div class="hero">${scene}</div><div class="home"><h1>Poliladron</h1><p class="dim">El pueblo duerme. Vos hacés de Dios.</p></div>
+<div class="foot">${on?`<button class="go" data-a="view" data-v="game">Seguir la partida${g.round?`, ronda ${g.round}`:''}</button><button data-a="new">Nueva partida</button>`:`<button class="go" data-a="new">Nueva partida</button>`}
+<div class="row"><button class="x" data-a="view" data-v="hist">Historial</button><button class="x" data-a="view" data-v="help">Cómo se juega</button></div>${hosted&&!installed()?'<button data-a="install">Instalar en el celu</button>':''}${offline?'<p class="dim sm" role="status" style="text-align:center">Lista para jugar sin conexión</p>':''}</div>`},
+setup(){const n=S.sel.length,err=setupError();const tabs=['Jugadores','Roles','Guía y reglas'];
+ return `<div class="top"><b>Nueva partida</b><button data-a="view" data-v="home">Salir</button></div>
+<nav class="row step">${tabs.map((t,i)=>`<button data-a="tab" data-v="${i}" ${S.tab===i?'aria-current="step"':''}>${t}</button>`).join('')}</nav>${[tabPlayers,tabRoles,tabRules][S.tab]()}
+<div class="foot">${S.tab&&err?`<p role="status">${err}</p>`:''}${S.tab<2?`<button class="go" data-a="tab" data-v="${S.tab+1}" ${S.tab?err?'disabled':'':n<4?'disabled':''}>${S.tab?'Elegir la guía':n<4?`Faltan ${4-n} jugadores`:`Elegir roles para ${n}`}</button>`:`<button class="go" data-a="start" ${err?'disabled':''}>${S.cfg.deal==='app'?'Repartir roles':'Armar el mazo'}</button>`}</div>`},
+game(){const g=S.g;return G[g.phase](g)},
+hist(){const st={};S.hist.forEach(h=>h.players.forEach(p=>{const s=st[p.id]??={n:p.name,j:0,g:0};s.j++;if(p.won)s.g++}));const rk=Object.values(st).sort((a,b)=>b.g-a.g||a.j-b.j);
+ return `<div class="top"><b></b><button data-a="view" data-v="home">Volver</button></div><h2>Historial</h2>${S.hist.length?`<section><h3>Victorias por jugador</h3><div class="list">${rk.map(r=>`<div class="row"><span class="x">${esc(r.n)}</span><b>${r.g} de ${r.j}</b></div>`).join('')}</div></section>
+<section><h3>Partidas</h3><div class="list">${S.hist.map(h=>`<details><summary>${WIN[h.w][0]}, ${new Date(h.at).toLocaleDateString('es-AR',{day:'numeric',month:'short'})}</summary><p class="dim">${h.players.map(p=>`${esc(p.name)}: ${esc(p.role)}`).join('. ')}.</p>${logHTML(h.log)}</details>`).join('')}</div></section>`:'<p class="dim">Cuando termine una partida, acá vas a ver quién ganó, qué rol tuvo cada uno y la crónica completa.</p>'}`},
+help(){return `<div class="top"><b></b><button data-a="view" data-v="home">Volver</button></div><h2>Cómo se juega</h2><p>Dios no juega: conoce todos los roles y conduce. De noche despierta a cada rol por turno. De día anuncia las muertes, modera el debate y cuenta los votos. El pueblo gana si elimina a todos los asesinos. Ellos ganan cuando igualan en número al resto.</p>
+<div class="list">${Object.keys(ROLES).map(r=>`<div class="row">${card(r)}<div class="x"><h3>${ROLES[r].n}</h3><p class="dim">${rdesc(r)}</p></div></div>`).join('')}</div><p class="dim sm">Las cartas dibujadas son las sugeridas para jugar con un mazo real.</p>`}
+};
+const tabPlayers=()=>`<section><h3 style="margin-bottom:10px">¿Cómo reparten los roles?</h3>${seg('deal',{app:['La app sortea','Pasan el teléfono y cada uno mira su rol'],cards:['Cartas físicas','Usan un mazo real y la app te guía']})}</section><form class="row" data-f="player"><input id="pname" class="x" placeholder="Nombre" aria-label="Nombre del jugador" maxlength="24" autocomplete="off" enterkeyhint="done"><button>Agregar</button></form>
+${S.roster.length?`<div><h3>${S.sel.length} juegan hoy</h3><p class="dim sm">Tocá un nombre para sumarlo o sacarlo. La lista queda guardada.</p></div><div class="tg">${S.roster.map(r=>`<button data-a="sel" data-v="${r.id}" aria-pressed="${S.sel.includes(r.id)}" class="${S.sel.includes(r.id)?'on':''}">${esc(r.name)}</button>`).join('')}</div>
+<details><summary>Borrar jugadores de la lista</summary><div class="row wrap">${S.roster.map(r=>`<span class="chip">${esc(r.name)}<button data-a="del" data-v="${r.id}" aria-label="Borrar a ${esc(r.name)}">✕</button></span>`).join('')}</div></details>`:`<p class="dim">Cargá a todos menos a vos, que hacés de Dios. Quedan guardados para la próxima.</p><button data-a="demo">Probar con 9 jugadores de ejemplo</button>`}`;
+const tabRoles=()=>{const c=counts(),n=S.sel.length,keys=[...Object.keys(ROLES).filter(k=>k!=='pueblo'),...S.cfg.custom.map(x=>x.id)];
+ return `<div class="row"><p class="x"><b>${Math.max(0,n-total())} de Pueblo</b> <span class="dim">completan los ${n} jugadores.</span></p>${S.cfg.counts?'<button data-a="sug">Sugerido</button>':''}</div>
+<div class="list">${keys.map(k=>`<div class="row">${card(k)}<div class="x"><h3>${esc(role(k).n)}</h3><p class="dim sm">${esc(rdesc(k))}</p>${ROLES[k]?'':`<button class="txt sm" data-a="delrole" data-v="${k}">Borrar rol</button>`}</div><div class="num"><button data-a="dec" data-v="${k}" aria-label="Quitar ${esc(role(k).n)}" ${c[k]?'':'disabled'}>−</button><b>${c[k]||0}</b><button data-a="inc" data-v="${k}" aria-label="Sumar ${esc(role(k).n)}" ${ONE.includes(k)&&c[k]?'disabled':''}>+</button></div></div>`).join('')}</div>
+${showAdd?`<form class="priv" data-f="role"><h3>Rol propio</h3><input id="rn" placeholder="Nombre del rol" aria-label="Nombre del rol" maxlength="24" required><textarea id="rd" rows="2" placeholder="Qué hace" aria-label="Qué hace" maxlength="160"></textarea><select id="rt" aria-label="Bando"><option value="pueblo">Juega con el pueblo</option><option value="mal">Juega con los asesinos</option></select><label class="sw"><span>Despierta de noche y elige a alguien</span><input id="rw" type="checkbox" checked></label><p class="dim sm">La app lo llama y anota a quién eligió. El efecto lo aplicás vos.</p><button>Crear rol</button></form>`:'<button data-a="add">Crear un rol propio</button>'}`};
+const seg=(k,o)=>`<div class="opts">${Object.entries(o).map(([v,[t,d]])=>`<button data-a="cfg" data-k="${k}" data-v="${v}" aria-pressed="${String(S.cfg[k])===v}" class="${String(S.cfg[k])===v?'on':''}">${t}${d?`<small>${d}</small>`:''}</button>`).join('')}</div>`;
+const sw=(k,t)=>`<label class="sw"><span>${t}</span><input id="c-${k}" type="checkbox" data-c="${k}" ${S.cfg[k]?'checked':''}></label>`;
+const tones=()=>Object.fromEntries(Object.entries(TONES).map(([k,t])=>[k,[t.n,t.d]]));
+const tabRules=()=>{const c=counts();return `<section><h3>Estilo de la guía</h3><p class="dim sm" style="margin-bottom:10px">Lo podés cambiar en plena partida.</p>${seg('tone',tones())}<p class="say" style="font-size:23px;margin-top:16px">“${esc(TONES[S.cfg.tone].sleep[0])}”</p></section>
+${S.cfg.deal==='cards'?`<section><h3 style="margin-bottom:10px">Mazo</h3>${seg('deck',{fr:['Francés','Picas, corazones, tréboles y diamantes'],es:['Español','Espadas, bastos, oros y copas']})}</section><section><h3 style="margin-bottom:10px">Cómo sabés quién es quién</h3>${seg('ident',{night:['En la primera noche','Marcás a cada uno cuando abre los ojos'],look:['Antes de empezar','Mirás todas las cartas y las anotás']})}</section>`:''}
+${c.prostituta?`<section><h3 style="margin-bottom:10px">Qué hace la prostituta</h3>${seg('prost',PROST)}</section>`:''}
+${c.carnicero?`<section><h3 style="margin-bottom:10px">Qué hace el carnicero</h3>${seg('butcher',BUTCH)}</section>`:''}
+<section><h3 style="margin-bottom:10px">Tiempo de debate</h3>${seg('secs',{60:['1 minuto'],120:['2 minutos'],180:['3 minutos'],300:['5 minutos']})}</section>
+<section>${sw('reveal','Revelar el rol de quien muere')}${sw('medRepeat','El médico puede salvar a la misma persona dos noches seguidas')}</section>`};
+const top=(t,x='')=>`<div class="top"><b>${t}</b>${x}<button data-a="undo" ${undo.length?'':'disabled'}>Deshacer</button><button data-a="sheet" data-v="players">Jugadores</button><button data-a="sheet" data-v="menu" aria-label="Más opciones">•••</button></div>`;
+let line='';
+const say=t=>{line=t;return `<div><p class="say">${esc(t)}</p>${self.speechSynthesis?'<button class="txt" style="padding-left:0" data-a="speak">Leer en voz alta</button>':''}</div>`};
+const logHTML=l=>{const by={};l.forEach(e=>(by[e.r]??=[]).push(e.t));return `<div class="list">${Object.entries(by).map(([r,t])=>`<div><h3>Ronda ${r}</h3><p>${t.map(esc).join('<br>')}</p></div>`).join('')}</div>`};
+const was=ids=>cfg().reveal?' '+ids.map(i=>`${P(i).name}: ${role(P(i).role).n}.`).join(' '):'';
+const G={
+deal(g){if(g.cfg.deal==='cards'&&!g.prep){const seen={},look=g.cfg.ident==='look',ord=[...Object.keys(ROLES).filter(k=>k!=='pueblo'),...g.cfg.custom.map(c=>c.id),'pueblo'];
+ return `${top('Armar el mazo')}<h2>Separá estas ${g.pool.length} cartas</h2><div class="deck">${[...g.pool].sort((a,b)=>ord.indexOf(a)-ord.indexOf(b)).map(k=>{const i=seen[k]??=0;seen[k]++;return `<div>${card(k,i)}<span>${esc(role(k).n)}</span></div>`}).join('')}</div><p class="dim">Contales a todos qué significa cada carta. Las de Pueblo pueden ser otras, mientras sean números comunes.${g.pool.includes('bufon')?' Jo es el comodín.':''}${g.pool.some(k=>cardOf(k)==='★')?' Para ★, elegí una carta que no esté en uso.':''}</p><div class="priv"><h3>Después</h3><p>Mezclá, repartí una boca abajo a cada jugador y que la miren en secreto. ${look?'Luego mirás vos la carta de cada uno y la anotás.':'Los roles los vas a descubrir de noche: cuando cada uno abra los ojos, tocás su nombre.'}</p></div><div class="foot"><button class="go" data-a="${look?'prep':'begin'}">${look?'Ya repartí, anotar roles':'Ya repartí, empezar la noche'}</button></div>`}
+ if(g.cfg.deal==='cards'){const leftp=[...g.pool];g.players.forEach(p=>{const i=leftp.indexOf(p.role);if(p.role&&i>=0)leftp.splice(i,1)});const kinds=[...new Set(g.pool)],ok=g.players.every(p=>p.role)&&!leftp.length;
+ return `${top('Anotar cartas')}<h2>¿Qué le tocó a cada uno?</h2><p class="dim">Repartí las cartas y mirá la de cada jugador. Mazo: ${kinds.map(k=>`${g.pool.filter(x=>x===k).length} ${esc(role(k).n)}`).join(', ')}.</p><div class="list">${g.players.map(p=>`<div class="row"><b class="x">${esc(p.name)}</b><select style="flex:1" id="d-${p.id}" data-r="${p.id}" aria-label="Rol de ${esc(p.name)}"><option value="">Elegir</option>${kinds.map(k=>`<option value="${k}" ${p.role===k?'selected':''} ${p.role!==k&&!leftp.includes(k)?'disabled':''}>${esc(role(k).n)}</option>`).join('')}</select></div>`).join('')}</div><div class="foot"><button class="go" data-a="begin" ${ok?'':'disabled'}>${ok?'Empezar la primera noche':`Faltan ${g.players.filter(p=>!p.role).length} roles`}</button></div>`}
+ const p=g.players[g.di];if(!p)return `${top('Reparto listo')}<h2>El teléfono vuelve a Dios</h2><p>Todos vieron su rol. Desde acá la pantalla muestra información secreta: que no la vea nadie más.</p><div class="foot"><button class="go" data-a="begin">Empezar la primera noche</button></div>`;
+ return `<div class="top"><b>Jugador ${g.di+1} de ${g.players.length}</b><button data-a="undo" ${undo.length?'':'disabled'}>Volver</button><button data-a="view" data-v="home">Salir</button></div><h2>Pasale el teléfono a ${esc(p.name)}</h2><button class="flip" data-peek aria-label="Mantener apretado para ver el rol">${flipIn(p)}</button><div class="foot"><button class="go" data-a="seen" ${g.seen?'':'disabled'}>${g.seen?'Ya lo vi, siguiente':'Primero mirá tu rol'}</button></div>`},
+night(g){const id=g.steps[g.step],t=T(),head=top(`Noche ${g.round}`)+`<div class="bar"><i style="width:${(g.step+1)/g.steps.length*100}%"></i></div>`;
+ const next=g.step===g.steps.length-1?'Que amanezca':`Sigue: ${id==='sleep'||g.steps[g.step+1]?esc(role(g.steps[g.step+1]).n):''}`;
+ if(id==='sleep')return `${head}${say((g.round===1?t.intro+'\n\n':'')+vary(t.sleep))}<div class="priv"><h3>Solo para vos</h3><p>Esperá a que todos cierren los ojos. El sonido de viento ayuda a tapar los movimientos.</p><button data-a="wind">${wind?'Apagar el viento':'Poner sonido de viento'}</button></div><div class="foot"><button class="go" data-a="next">${next}</button></div>`;
+ const f0=(s,n)=>pl(s.replace('{R}',n>1?(role(id).p||role(id).n):role(id).n),n);
+ if(g.unk?.includes(id)){const n=g.pool.filter(x=>x===id).length,w=g.who||[],q=silent(id);
+  return `${head}${say(f0(t.wake,n)+(q?'\nSolo necesito saber quién [sos|son].'.replace(/\[(.*)\|(.*)\]/,n>1?'$2':'$1'):''))}<div class="priv"><h3>Solo para vos: ¿quién ${n>1?`abrió los ojos? Marcá ${n}`:'abrió los ojos?'}</h3><div class="tg">${g.players.filter(p=>!p.role).map(p=>`<button data-a="who" data-v="${p.id}" aria-pressed="${w.includes(p.id)}" class="${w.includes(p.id)?'on':''}">${esc(p.name)}</button>`).join('')}</div></div><div class="foot"><button class="go" data-a="whook" ${w.length===n?'':'disabled'}>${w.length===n?`Anotar ${n>1?'a los':'como'} ${esc(n>1?(role(id).p||role(id).n):role(id).n)}`:n>1?`Marcaste ${w.length} de ${n}`:'Marcá quién es'}</button></div>`}
+ if(silent(id)){const h=holders(id);return `${head}${say(f0(t.close,h.length))}<div class="priv"><h3>Solo para vos</h3><p>${esc(role(id).n)}: ${esc(join(h.map(p=>p.name)))}. Ya no hace falta volver a llamarlo de noche.</p></div><div class="foot"><button class="go" data-a="next">${next}</button></div>`}
+ const h=holders(id),liv=h.filter(p=>p.alive),r=role(id),n=h.length,nm=n>1?(r.p||r.n):r.n,k=g.picks[id],need=id==='cupido'?2:1,done=!liv.length||k&&(k.length===need||!k.length),bl=blocked(id);
+ const spent=id==='carnicero'&&g.cfg.butcher==='once'&&g.used;const f=s=>pl(s.replace('{R}',nm),n);
+ let v='';if(id==='policia'&&k?.length&&liv.length)v=bl?'Está anulada: encogete de hombros, sin responder.':team(P(k[0]))==='mal'?`Asentí con la cabeza: ${P(k[0]).name} es asesino.`:`Negá con la cabeza: ${P(k[0]).name} no es asesino.`;
+ return `${head}${say(done&&(liv.length&&!spent)?f(t.close):f(t.wake)+'\n'+f(t.ask[id]||t.ask.x))}<div class="priv"><h3>Solo para vos: ${esc(nm)}, ${esc(join(h.map(p=>p.name)))}</h3>
+${!liv.length?`<p>Ya no está con vida. Decí la frase igual y hacé una pausa, así nadie lo deduce.</p>`:spent?'<p>Ya usó su único golpe. Decí la frase igual y seguí.</p>':`${bl?'<p>La prostituta visitó a esta persona: su acción no tiene efecto esta noche.</p>':''}${ROLES[id]?'':`<p>${esc(r.d)}</p>`}${id==='medico'&&!g.cfg.medRepeat&&g.lastSave&&P(g.lastSave).alive?`<p class="dim">No puede repetir a ${esc(P(g.lastSave).name)}.</p>`:''}
+<div class="tg">${targets(id).map(p=>`<button data-a="pick" data-v="${p.id}" aria-pressed="${!!k?.includes(p.id)}" class="${k?.includes(p.id)?'on':''}">${esc(p.name)}</button>`).join('')}<button class="all ${k&&!k.length?'on':''}" data-a="pick" data-v="">A nadie</button></div>${v?`<p class="verdict" role="status">${esc(v)}</p>`:''}`}</div>
+<div class="foot"><button class="go" data-a="next" ${done||spent?'':'disabled'}>${done||spent?next:id==='cupido'?'Elegí dos personas':'Marcá a quién eligió'}</button></div>`},
+dawn(g){const d=g.deaths,t=T(),s=d.length?pl(vary(t.dawn),d.length).replace('{N}',join(d.map(i=>P(i).name)))+was(d):vary(t.dawn0);
+ return `${top(`Amanecer ${g.round}`)}${say(s+(g.silenced&&P(g.silenced).alive?`\n${P(g.silenced).name} no puede hablar hoy.`:''))}<div class="priv"><h3>Solo para vos</h3><p>${esc([...g.saved.map(i=>`A ${P(i).name} lo quisieron matar, pero se salvó.`),...d.map(i=>`${P(i).name} era ${role(P(i).role).n} y ${P(i).how}.`)].join(' ')||'Nadie recibió un ataque con efecto.')}</p></div><div class="foot"><button class="go" data-a="adv" data-v="day">${g.pending.length?'Turno del vengador':'Seguir'}</button></div>`},
+avenge(g){const p=P(g.pending[0]);return `${top('Venganza')}${say(T().avenge.replace('{N}',p.name))}<div class="priv"><div class="tg">${alive().map(x=>`<button data-a="avenge" data-v="${x.id}">${esc(x.name)}</button>`).join('')}<button class="all" data-a="avenge" data-v="">A nadie</button></div></div>`},
+day(g){const c=g.clock,l=left();return `${top(`Día ${g.round}`)}${say(T().day)}<div id="clock" role="timer">${mmss(l)}</div><div class="row"><button class="x" data-a="clock">${c.end&&l?'Pausar':l<g.cfg.secs&&l?'Seguir':'Iniciar'}</button><button class="x" data-a="plus">Sumar 30 s</button></div>
+<p>Quedan ${alive().length} con vida.${g.silenced&&P(g.silenced).alive?` <b>${esc(P(g.silenced).name)} no puede hablar.</b>`:''}</p><div class="foot"><button class="go" data-a="phase" data-v="vote">Ir a la votación</button></div>`},
+vote(g){const a=alive(),mx=Math.max(0,...a.map(p=>g.votes[p.id]||0)),lead=a.filter(p=>mx&&(g.votes[p.id]||0)===mx),sum=a.reduce((s,p)=>s+(g.votes[p.id]||0),0),m=a.find(p=>p.role==='alcalde');
+ return `${top('Votación')}${say(T().vote)}<div class="list">${a.map(p=>`<div class="row"><b class="x">${esc(p.name)}</b><div class="num"><button data-a="vm" data-v="${p.id}" aria-label="Quitar voto a ${esc(p.name)}" ${g.votes[p.id]?'':'disabled'}>−</button><b>${g.votes[p.id]||0}</b><button data-a="vp" data-v="${p.id}" aria-label="Sumar voto a ${esc(p.name)}">+</button></div></div>`).join('')}</div>
+<p class="dim">${sum} votos cargados, ${a.length} jugadores votan.${m?` Solo para vos: el voto de ${esc(m.name)} (alcalde) vale 2.`:''}</p>
+<div class="foot">${lead.length>1?`<p role="status">Empate entre ${esc(join(lead.map(p=>p.name)))}. Pueden votar otra vez o dejarlo sin efecto.</p>`:''}<button class="go" data-a="out" data-v="${lead.length===1?lead[0].id:''}" ${lead.length===1?'':'disabled'}>${lead.length===1?`Eliminar a ${esc(lead[0].name)}`:'Cargá los votos'}</button><button data-a="out" data-v="">Hoy no sale nadie</button></div>`},
+out(g){const d=g.deaths;return `${top(`Fin del día ${g.round}`)}${say(d.length?T().out.replace('{N}',P(d[0]).name)+(d.length>1?`\n${join(d.slice(1).map(i=>P(i).name))} muere de amor.`:'')+was(d):T().tie)}<div class="foot"><button class="go" data-a="adv" data-v="night">${g.pending.length?'Turno del vengador':'Seguir'}</button></div>`},
+end(g){const w=WIN[g.winner];return `<div class="top"><b>Partida terminada</b><button data-a="undo" ${undo.length?'':'disabled'}>Deshacer</button><button data-a="view" data-v="home">Inicio</button></div>${say(w[0]+'.\n'+w[1])}<div class="list">${g.players.map(p=>`<div class="row ${p.alive?'':'dead'}">${card(p.role)}<div class="x"><h3>${esc(p.name)}</h3><p>${esc(role(p.role).n)}${p.alive?', con vida':`, ${p.how} (ronda ${p.r})`}</p></div></div>`).join('')}</div><details><summary>Crónica completa</summary>${logHTML(g.log)}</details><button data-a="copy">Copiar la crónica</button><div class="foot"><button class="go" data-a="again">Revancha con los mismos</button><button data-a="new">Cambiar jugadores o roles</button></div>`}
+};
+const flipIn=p=>peek?`<span class="say">${esc(role(p.role).n)}</span><p>${esc(rdesc(p.role))}</p>${team(p)==='mal'&&holders('asesino').length>1?`<p>Tus cómplices se reconocen de noche.</p>`:''}`:'Mantené apretado para ver tu rol';
+const SH={
+install(){return `<div class="row"><h2 class="x">Instalar</h2><button data-a="close">Cerrar</button></div><p>Queda con su ícono, a pantalla completa, y funciona sin internet.</p><ol style="margin:0;padding-left:22px">${(ios?['Abrí esta página en Safari.','Tocá el botón Compartir.','Elegí «Agregar a inicio» y confirmá.','Abrila una vez desde el ícono nuevo, todavía con internet.']:['Abrí el menú del navegador (los tres puntos).','Elegí «Instalar app» o «Agregar a pantalla principal».','Confirmá y abrila desde el ícono nuevo.']).map(x=>`<li style="padding:6px 0">${x}</li>`).join('')}</ol>${ios?'<p class="dim sm">Instalala antes de cargar jugadores: en iPhone, la app instalada guarda sus datos aparte de Safari.</p>':''}`},
+players(){const g=S.g;return `<div class="row"><h2 class="x">Jugadores</h2><button data-a="close">Cerrar</button></div><p class="dim sm">Pantalla secreta. Si te equivocaste, corregí el estado acá.</p><div class="list">${g.players.map(p=>`<div class="row ${p.alive?'':'dead'}">${p.role?card(p.role):''}<div class="x"><h3>${esc(p.name)}</h3><p class="sm">${p.role?esc(role(p.role).n):'Sin rol'}${g.lovers.includes(p.id)?', enamorado':''}</p></div>${g.round?`<button data-a="life" data-v="${p.id}">${p.alive?'Eliminar':'Revivir'}</button>`:''}</div>`).join('')}</div>${g.log.length?`<details><summary>Lo que pasó hasta ahora</summary>${logHTML(g.log)}</details>`:''}`},
+menu(){return `<div class="row"><h2 class="x">Opciones</h2><button data-a="close">Cerrar</button></div><h3>Estilo de la guía</h3><div class="opts">${Object.entries(TONES).map(([k,t])=>`<button data-a="tone" data-v="${k}" aria-pressed="${cfg().tone===k}" class="${cfg().tone===k?'on':''}">${t.n}<small>${t.d}</small></button>`).join('')}</div><button data-a="wind">${wind?'Apagar el viento':'Poner sonido de viento'}</button><button data-a="view" data-v="home">Ir al inicio sin perder la partida</button>${S.g.round?'<button data-a="sheet" data-v="stop">Terminar la partida</button>':''}`},
+stop(){return `<h2>¿Cómo terminó?</h2><p class="dim">La partida se cierra y pasa al historial.</p>${Object.entries(WIN).filter(([k])=>k!=='solo'&&k!=='bufon'&&k!=='amor').map(([k,w])=>`<button data-a="stop" data-v="${k}">${w[0]}</button>`).join('')}<button class="txt" data-a="close">Seguir jugando</button>`},
+replace(){return `<h2>Hay una partida en curso</h2><p>Si empezás otra, la actual se pierde y no queda en el historial.</p><button class="go" data-a="newok">Empezar otra</button><button data-a="close">Volver</button>`}
+};
+
+/* ================= Render y acciones ================= */
+const render=(keep=true)=>{const f=document.activeElement,fk=f?.id?'#'+CSS.escape(f.id):f?.dataset?.a?`[data-a="${f.dataset.a}"][data-v="${CSS.escape(f.dataset.v||'')}"]`:null,y=scrollY;
+ if(S.view==='game'&&!S.g)S.view='home';
+ const ph=S.view==='game'&&['dawn','avenge','day','vote','out'].includes(S.g.phase)?'day':'night';document.documentElement.dataset.ph=ph;document.querySelector('meta[name=theme-color]').content=ph==='day'?'#ffcfb3':'#2b0b1d';
+ app.innerHTML=V[S.view]();
+ if(sheet){$('sheet').innerHTML=SH[sheet]();if(!dlg.open)dlg.showModal()}else if(dlg.open)dlg.close();
+ if(keep){scrollTo(0,y);if(fk)try{document.querySelector((sheet?'dialog ':'main ')+fk)?.focus({preventScroll:true})}catch{}}else scrollTo(0,0);save()};
+const A={
+ async install(){if(!ask){sheet='install';render();return 1}const p=ask;ask=null;p.prompt();await p.userChoice.catch(()=>{});render();return 1},
+ view(v){S.view=v;sheet=null;return 0},
+ new(){if(S.g&&S.g.phase!=='end'){sheet='replace';return}return A.newok()},
+ newok(){S.g=null;sheet=null;S.view='setup';S.tab=0;return 0},
+ tab(v){S.tab=+v;return 0},
+ sel(v){S.sel=S.sel.includes(v)?S.sel.filter(x=>x!==v):[...S.sel,v]},
+ del(v){S.roster=S.roster.filter(r=>r.id!==v);S.sel=S.sel.filter(x=>x!==v)},
+ demo(){S.roster=['Ana','Bruno','Carla','Diego','Elena','Fede','Gaby','Hugo','Inés'].map(name=>({id:uid(),name}));S.sel=S.roster.map(r=>r.id)},
+ inc(v){S.cfg.counts={...counts(),[v]:(counts()[v]||0)+1}},dec(v){S.cfg.counts={...counts(),[v]:Math.max(0,(counts()[v]||0)-1)}},sug(){S.cfg.counts=null},
+ add(){showAdd=true},delrole(v){S.cfg.custom=S.cfg.custom.filter(c=>c.id!==v);if(S.cfg.counts)delete S.cfg.counts[v]},
+ cfg(v,k){S.cfg[k]=k==='secs'?+v:v},
+ start(){if(!setupError())newGame();return 0},
+ again(){S.sel=S.g.players.map(p=>p.id).filter(i=>S.roster.some(r=>r.id===i));if(setupError()){S.g=null;S.view='setup';S.tab=0}else newGame();return 0},
+ seen(){mark();S.g.di++;S.g.seen=false;peek=false;return 0},
+ prep(){mark();S.g.prep=true;return 0},
+ begin(){const g=S.g;mark();if(g.cfg.deal==='cards'&&!g.prep)g.unk=[...new Set(g.pool)].filter(k=>k!=='pueblo');startNight();return 0},
+ who(v){const g=S.g,n=g.pool.filter(x=>x===g.steps[g.step]).length,w=g.who||[];g.who=w.includes(v)?w.filter(x=>x!==v):[...w,v].slice(-n)},
+ whook(){const g=S.g,r=g.steps[g.step];mark();g.who.forEach(i=>P(i).role=r);g.who=[];g.unk=g.unk.filter(x=>x!==r);return 0},
+ pick(v){const g=S.g,r=g.steps[g.step];mark();if(!v)g.picks[r]=[];else if(r==='cupido'){const k=g.picks[r]||[];g.picks[r]=k.includes(v)?k.filter(x=>x!==v):[...k,v].slice(-2);if(!g.picks[r].length)delete g.picks[r]}else g.picks[r]=[v]},
+ next(){const g=S.g;mark();if(g.steps[g.step]==='cupido'){g.lovers=g.picks.cupido||[]}if(g.step<g.steps.length-1)g.step++;else resolveNight();return 0},
+ adv(v){mark();advance(v);return 0},
+ avenge(v){const g=S.g;mark();g.pending.shift();if(v)die(P(v),'cayó por la venganza');advance(g.next);return 0},
+ phase(v){mark();S.g.phase=v;S.g.clock.left=left();S.g.clock.end=null;return 0},
+ clock(){const c=S.g.clock,l=left();if(c.end&&l){c.left=l;c.end=null}else{ctxSafe();c.end=Date.now()+(l||S.g.cfg.secs)*1000;c.rang=false}},
+ plus(){const c=S.g.clock;if(c.end)c.end=Math.max(c.end,Date.now())+30000;else c.left+=30;c.rang=false},
+ vp(v){const w=S.g.votes;w[v]=(w[v]||0)+1},vm(v){const w=S.g.votes;w[v]=Math.max(0,(w[v]||0)-1)},
+ out(v){const g=S.g;mark();g.deaths=[];if(v){const p=P(v);if(p.role==='bufon')g.jester=true;die(p,'salió por votación')}else log('El pueblo no eliminó a nadie');g.phase='out';return 0},
+ undo(){if(!undo.length)return;const id=S.g.id;if(S.g.phase==='end')S.hist=S.hist.filter(h=>h.id!==id);S.g=JSON.parse(undo.pop());peek=false;return 0},
+ life(v){mark();const p=P(v);p.alive=!p.alive;if(p.alive){delete p.how;delete p.r;S.g.deaths=S.g.deaths.filter(x=>x!==v);S.g.pending=S.g.pending.filter(x=>x!==v)}else{p.how='fue eliminado por Dios';p.r=S.g.round}delete S.g.votes[v];log(`Corrección: ${p.name} ${p.alive?'vuelve al juego':'queda fuera'}`)},
+ sheet(v){sheet=v},close(){sheet=null},tone(v){S.g.cfg.tone=S.cfg.tone=v},
+ stop(v){mark();sheet=null;finish(v);return 0},
+ speak(){speak(line);return 1},wind(){toggleWind()},
+ copy(v,k,b){const g=S.g,t=`Poliladron: ${WIN[g.winner][0]}\n`+g.players.map(p=>`${p.name}: ${role(p.role).n}`).join('\n')+'\n\n'+g.log.map(e=>`Ronda ${e.r}: ${e.t}`).join('\n');(navigator.clipboard?.writeText(t)||Promise.reject()).then(()=>b.textContent='Copiada',()=>b.textContent='No se pudo copiar');return 1}
+};
+const ctxSafe=()=>{try{ctx()}catch{}};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const a=b.dataset.a;if(a!=='speak'&&self.speechSynthesis)speechSynthesis.cancel();const r=A[a](b.dataset.v,b.dataset.k,b);if(r!==1)render(r!==0);awake()});
+document.addEventListener('change',e=>{const d=e.target.dataset;if(d.c){S.cfg[d.c]=e.target.checked;render()}else if(d.r){mark();P(d.r).role=e.target.value||null;render()}});
+document.addEventListener('submit',e=>{e.preventDefault();const f=e.target.dataset.f;if(f==='player'){const n=$('pname').value.trim();if(!n)return;const old=S.roster.find(r=>r.name.toLowerCase()===n.toLowerCase());if(old){if(!S.sel.includes(old.id))S.sel.push(old.id)}else{const p={id:uid(),name:n};S.roster.push(p);S.sel.push(p.id)}render();$('pname').value='';$('pname').focus()}
+ if(f==='role'){const c={id:'x'+uid(),name:'',n:$('rn').value.trim(),d:$('rd').value.trim()||'Rol propio.',team:$('rt').value,wake:$('rw').checked};if(!c.n)return;const k=counts();S.cfg.custom.push(c);S.cfg.counts={...k,[c.id]:1};showAdd=false;render()}});
+const setPeek=v=>{if(peek===v||S.view!=='game'||S.g?.phase!=='deal')return;const b=document.querySelector('[data-peek]');if(!b)return;peek=v;b.innerHTML=flipIn(S.g.players[S.g.di]);b.classList.toggle('up',v);if(v&&!S.g.seen){S.g.seen=true;const n=document.querySelector('[data-a=seen]');n.disabled=false;n.textContent='Ya lo vi, siguiente';save()}};
+document.addEventListener('pointerdown',e=>{if(e.target.closest('[data-peek]'))setPeek(true)});
+for(const x of ['pointerup','pointercancel','blur'])addEventListener(x,()=>setPeek(false));
+document.addEventListener('contextmenu',e=>{if(e.target.closest('[data-peek]'))e.preventDefault()});
+document.addEventListener('keydown',e=>{if(e.target.matches?.('[data-peek]')&&(e.key===' '||e.key==='Enter')){e.preventDefault();setPeek(true)}});document.addEventListener('keyup',()=>setPeek(false));
+dlg.addEventListener('cancel',e=>{e.preventDefault();sheet=null;render()});dlg.addEventListener('click',e=>{if(e.target===dlg){sheet=null;render()}});
+setInterval(()=>{const el=$('clock');if(!el||!S.g?.clock?.end)return;const l=left();el.textContent=mmss(l);if(!l&&!S.g.clock.rang){S.g.clock.rang=true;S.g.clock.left=0;S.g.clock.end=null;bell();render()}},250);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)awake()});
+const boot=d=>{S=d?.cfg?d:load()||fresh();render(false)};
+const hot=self.claude?.hot;hot?.snapshot?.(()=>S);if(hot?.ready)hot.ready(boot);else boot(hot?.data);
+/* App instalable: solo en tu servidor, no en la vista previa */
+if(hosted&&'serviceWorker' in navigator){
+ for(const [rel,href] of [['manifest','/manifest.webmanifest'],['apple-touch-icon','/icon-180.png']]){const l=document.createElement('link');l.rel=rel;l.href=href;document.head.append(l)}
+ const home=()=>{if(S.view==='home')render()};
+ addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e;home()});
+ addEventListener('appinstalled',()=>{ask=null;sheet=null;render()});
+ navigator.serviceWorker.register('/sw.js',{updateViaCache:'none'}).then(()=>navigator.serviceWorker.ready).then(()=>{offline=true;home()}).catch(()=>{});
+ navigator.storage?.persist?.().catch(()=>{});
+}
+}
+</script>
+</body>
+</html>
