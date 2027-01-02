@@ -35,6 +35,7 @@ input,select,textarea{width:100%;min-height:48px;background:var(--panel);border:
 .hero{margin:calc(-1*max(14px,env(safe-area-inset-top))) calc(50% - 50vw) 0}.hero svg{display:block;width:100%;height:min(46vh,420px)}
 .home h1{font-size:clamp(44px,14vw,68px)}
 .step{gap:6px}.step button{flex:1;padding:8px 4px;font-size:14px;background:none;border-bottom:3px solid var(--line);border-radius:0;color:var(--dim)}.step [aria-current]{border-color:var(--ac);color:var(--ink)}
+.pill{display:inline-flex;gap:8px;align-items:center;border:2px solid transparent}.pill span{color:var(--dim);font-weight:400}.pill.on{border-color:var(--ac);background:none}
 .chip{display:inline-flex;align-items:center;gap:6px;background:var(--panel);border-radius:12px;padding-left:14px;font-weight:600}.chip button{padding:0;width:44px;background:none}
 .card{flex:none;width:44px;height:60px;border-radius:7px;background:#fff8f0;color:#2b0b1d;display:grid;place-content:center;text-align:center;font:22px/1 Gloock,Georgia,serif;box-shadow:0 2px 0 #0003}.card.r{color:#c4162f}.card span{font-size:18px}.card.es{width:54px}.card.es span{font:600 13px/1.2 Figtree,sans-serif}
 .deck{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:16px 8px}.deck>div{display:grid;justify-items:center;gap:6px;text-align:center;font-weight:600;overflow-wrap:anywhere}
@@ -56,7 +57,7 @@ input,select,textarea{width:100%;min-height:48px;background:var(--panel);border:
 .dead{opacity:.6}.dead h3{text-decoration:line-through}
 .flip{aspect-ratio:5/7;width:min(260px,72vw);margin:auto;border-radius:20px;display:grid;place-content:center;justify-items:center;gap:10px;text-align:center;padding:20px;background:var(--ac);color:var(--on);font-size:18px;user-select:none;-webkit-user-select:none;touch-action:none}
 .flip.up{background:#fff8f0;color:#2b0b1d}.flip .say{font-size:34px}.flip p{font-weight:400;font-size:16px}
-dialog{border:0;padding:0;margin:auto auto 0;width:min(640px,100%);max-width:100%;max-height:88dvh;background:var(--bg);color:var(--ink);border-radius:20px 20px 0 0}dialog::backdrop{background:#12030bb8}
+dialog{overscroll-behavior:contain;border:0;padding:0;margin:auto auto 0;width:min(640px,100%);max-width:100%;max-height:88dvh;background:var(--bg);color:var(--ink);border-radius:20px 20px 0 0}dialog::backdrop{background:#12030bb8}
 .sheet{padding:20px 18px max(24px,env(safe-area-inset-bottom));display:grid;gap:16px}
 @media(min-width:700px){dialog{margin:auto;border-radius:20px}}
 label.sw{display:flex;gap:12px;align-items:center;min-height:48px;cursor:pointer}label.sw span{flex:1}label.sw input{width:26px;height:26px;min-height:0;accent-color:var(--ac)}
@@ -93,7 +94,7 @@ const SIDE={pueblo:['Con el pueblo'],solo:['Por su cuenta','Gana si queda últim
 const migrate=c=>{if(c.butcher&&!c.bKill){const b=c.butcher;c.bKill=b==='once'?'once':b==='solo'?'all':'none';c.bCut=['mute','hands','both'].includes(b)?b:'none';c.bSide=b==='solo'?'solo':'pueblo'}delete c.butcher;return c};
 const butcherText=c=>{const k={none:'',once:'una vez por partida puede matar',all:'puede matar todas las noches'}[c.bKill],t={none:'',mute:'le corta la lengua a alguien',hands:'le corta las manos a alguien',both:'le corta lengua y manos a alguien'}[c.bCut];
  const x=k&&t?(c.bKill==='once'?`Cada noche ${t}, o usa su único golpe para matar`:`Cada noche elige: ${t} o lo mata`):k?k[0].toUpperCase()+k.slice(1):t?`Cada noche ${t}`:'No tiene poderes';return x+(c.bSide==='solo'?'. Juega por su cuenta.':'. Juega con el pueblo.')};
-const PROST={block:['Anula','La persona visitada pierde su acción esa noche.'],protect:['Protege','La persona visitada no puede morir esa noche.']};
+const PROST={block:['Anula a uno','La persona visitada pierde su acción. Si quedan otros asesinos, matan igual.'],blockall:['Frena a los asesinos','La persona visitada pierde su acción. Si es asesino, esa noche no mata ninguno.'],protect:['Protege','La persona visitada no puede morir esa noche.']};
 
 /* ================= Guiones ================= */
 const TONES={
@@ -210,17 +211,32 @@ divertido:{
 };
 const WIN={pueblo:['Ganó el pueblo','No queda ningún asesino.'],mal:['Ganaron los asesinos','Ya son tantos como el resto. Nadie puede detenerlos.'],solo:['Ganó el carnicero','Quedó de pie cuando cayeron los demás.'],bufon:['Ganó el bufón','Quería que lo votaran, y lo votaron.'],amor:['Ganaron los enamorados','Solo quedaron ellos dos.'],nadie:['No ganó nadie','La partida terminó sin ganador.']};
 
+/* ================= Versiones =================
+   La más nueva arriba. Después de editar: npm run changelog */
+const CHANGES=[
+ {v:'1.6.0',d:'2027-01-02',t:'Grupos, prostituta y versiones',c:['La prostituta puede frenar a todos los asesinos al visitar a cualquiera de ellos.','Grupos de jugadores: se guardan, se eligen con un toque y se actualizan.','Agregar, elegir y borrar jugadores de a uno o en lote, con opción de deshacer.','Arreglo: terminar la partida en la primera noche con cartas españolas congelaba la app.','Salir y terminar la partida es más directo, desde el menú o el inicio.','Registro de versiones y cambios dentro de la app.','Aviso en el inicio cuando hay una versión nueva, con botón para actualizar.']},
+ {v:'1.5.0',d:'2027-01-02',t:'Consultar reglas',c:['Botón ? en toda la partida: qué hace cada rol, quién gana y qué pasa en los casos dudosos.','Las respuestas se adaptan a los roles y reglas elegidos.']},
+ {v:'1.4.0',d:'2027-01-02',t:'Carnicero a medida',c:['Se combina cuándo mata, qué corta y con quién juega.','Si puede cortar y matar, elige una sola cosa por noche.']},
+ {v:'1.3.0',d:'2026-12-27',t:'Modo inmersivo',c:['Modo inmersivo: solo la frase y los nombres, y cada toque avanza.','Unas 350 frases que se mezclan para no repetirse.','Victorias de equipo: los eliminados también ganan con su bando.','La app puede leer las frases en voz alta.']},
+ {v:'1.2.0',d:'2026-12-27',t:'Lengua y manos',c:['El carnicero puede cortar manos, o lengua y manos.']},
+ {v:'1.1.0',d:'2026-12-27',t:'Guía de juego',c:['Guía con qué puede hacer cada rol, cuándo se habla y consejos para Dios.']},
+ {v:'1.0.0',d:'2026-12-27',t:'Primera versión',c:['Jugadores, roles, noches, debate, votación e historial.','Seis estilos de narración.','Sorteo en la app o cartas físicas, con mazo francés o español.','Se instala en el celu y funciona sin conexión.']}
+];
+/* fin de versiones */
+const VERSION=CHANGES[0].v;
 /* ================= Estado ================= */
 const KEY='poliladron-v1',$=i=>document.getElementById(i),app=$('app'),dlg=$('dlg');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
 const uid=()=>Math.random().toString(36).slice(2,9);
-const fresh=()=>({view:'home',tab:0,roster:[],sel:[],hist:[],g:null,
+const fresh=()=>({seen:VERSION,view:'home',tab:0,roster:[],sel:[],groups:[],group:null,hist:[],g:null,
  cfg:{tone:'detallado',mode:'guided',voice:false,amb:true,secs:180,reveal:true,medRepeat:false,bKill:'once',bCut:'none',bSide:'pueblo',prost:'block',deal:'app',deck:'fr',ident:'night',counts:null,custom:[]}});
 let S=fresh(),undo=[],sheet=null,peek=false,showAdd=false;
-const load=()=>{try{const s=JSON.parse(localStorage.getItem(KEY));if(s?.cfg){const d=fresh().cfg;s.cfg={...d,...migrate(s.cfg)};if(s.g)s.g.cfg={...d,...migrate(s.g.cfg)};return s}}catch{}};
+const normal=s=>{if(!s?.cfg)return null;const d=fresh().cfg;s.cfg={...d,...migrate(s.cfg)};if(s.g)s.g.cfg={...d,...migrate(s.g.cfg)};s.groups??=[];return s};
+const load=()=>{try{return normal(JSON.parse(localStorage.getItem(KEY)))}catch{}};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
 const cfg=()=>S.g?.cfg||S.cfg;
-const role=id=>ROLES[id]||(cfg().custom.find(c=>c.id===id))||S.cfg.custom.find(c=>c.id===id)||ROLES.pueblo;
+const NOROLE={n:'Sin anotar',c:'★',team:'',d:'Su rol no se llegó a anotar.'};
+const role=id=>id==null?NOROLE:ROLES[id]||(cfg().custom.find(c=>c.id===id))||S.cfg.custom.find(c=>c.id===id)||ROLES.pueblo;
 const rdesc=id=>id==='carnicero'?butcherText(cfg()):id==='prostituta'?'Cada noche visita a alguien. '+PROST[cfg().prost][1]:role(id).d;
 const team=p=>p.role==='carnicero'&&cfg().bSide==='solo'?'solo':role(p.role).team;
 const pl=(s,n)=>s.replace(/\[([^|\]]*)\|([^\]]*)\]/g,(_,a,b)=>n>1?b:a);
@@ -241,12 +257,12 @@ const askL=id=>fill(S.g.round===1&&T().full?.[id]||vary('ask'+id,T().ask[id]||T(
 const names=ids=>join(ids.map(i=>P(i).name));
 /* La primera muerte recuerda que se sigue jugando en equipo */
 const ghostL=d=>S.g.players.filter(p=>!p.alive).length===d.length&&d.length?'\n\n'+pl(T().ghost,d.length):'';
-const wonBy=(p,w)=>w==='bufon'?p.role==='bufon'&&p.how==='salió por votación':w==='amor'?S.g.lovers.includes(p.id):team(p)===w;
+const wonBy=(p,w)=>p.role==null?false:w==='bufon'?p.role==='bufon'&&p.how==='salió por votación':w==='amor'?S.g.lovers.includes(p.id):team(p)===w;
 const winL=w=>{const f=S.g.players.filter(p=>!p.alive&&wonBy(p,w));return (T().win[w]||WIN[w][0]+'.\n'+WIN[w][1])+(f.length&&(w==='pueblo'||w==='mal')?'\n\n'+pl(T().fallen,f.length).replace('{N}',join(f.map(p=>p.name))):'')};
 const ES={asesino:'1 espada',policia:'12 oro',medico:'11 copa',prostituta:'10 copa',carnicero:'12 basto',cupido:'2 copa',vengador:'11 espada',alcalde:'12 copa',bufon:'Jo',pueblo:'5 basto'};
 const physical=()=>cfg().deal==='cards',spanish=()=>physical()&&cfg().deck==='es';
 /* Carta sugerida para la copia número i de un rol */
-const cardOf=(id,i=0)=>{const cu=cfg().custom.findIndex(c=>c.id===id),es=spanish(),S4=es?['espada','basto','oro','copa']:['♠','♣','♥','♦'],j=x=>es?x+' '+S4[i%4]:x+S4[i%4];
+const cardOf=(id,i=0)=>{if(id==null)return '★';const cu=cfg().custom.findIndex(c=>c.id===id),es=spanish(),S4=es?['espada','basto','oro','copa']:['♠','♣','♥','♦'],j=x=>es?x+' '+S4[i%4]:x+S4[i%4];
  if(id==='asesino'&&i<4)return j(es?'1':'A');if(id==='pueblo'&&physical()){const v=es?[4,5,6,7]:[4,5,6,7,8,9];return j(v[Math.floor(i/4)%v.length])}if(cu>=0)return physical()&&cu<2?j(es?['3','2'][cu]:['3','10'][cu]):'★';return es?ES[id]:role(id).c};
 const card=(id,i)=>{const c=cardOf(id,i);if(c.includes(' ')){const [a,b]=c.split(' ');return `<div class="card es ${/oro|copa/.test(b)?'r':''}" aria-hidden="true">${a}<span>${b}</span></div>`}const r=/[♥♦]/.test(c);return `<div class="card ${r?'r':''}" aria-hidden="true">${c==='Jo'?'Jo':c==='★'?'★':c.slice(0,-1)+`<span>${c.at(-1)}\uFE0E</span>`}</div>`};
 const mark=()=>{undo.push(JSON.stringify(S.g));if(undo.length>60)undo.shift()};
@@ -281,7 +297,7 @@ const silent=r=>!ORDER.includes(r)&&!cfg().custom.find(c=>c.id===r)?.wake;
 const startNight=()=>{const g=S.g;g.round++;g.phase='night';g.step=0;g.picks={};g.deaths=[];g.votes={};g.silenced=null;g.handless=null;g.act=null;g.clock=null;
  const u=g.unk||[],custom=g.cfg.custom.filter(c=>c.wake).map(c=>c.id),quiet=u.filter(silent);
  g.steps=['sleep',...['cupido',...quiet,...ORDER.slice(1,-1),...custom,'policia'].filter(r=>{if(u.includes(r))return true;const h=holders(r);if(!h.length)return false;if(r==='cupido'&&g.round>1)return false;if(spent(r))return !g.cfg.reveal;return h.some(p=>p.alive)||!g.cfg.reveal})]};
-const blocked=r=>{const g=S.g,t=g.cfg.prost==='block'&&g.picks.prostituta?.[0];if(!t||!holders('prostituta').some(p=>p.alive))return false;const h=holders(r).filter(p=>p.alive);return r!=='prostituta'&&h.length===1&&h[0].id===t};
+const blocked=r=>{const g=S.g,t=g.cfg.prost!=='protect'&&g.picks.prostituta?.[0];if(r==='prostituta'||!t||!holders('prostituta').some(p=>p.alive))return false;const h=holders(r).filter(p=>p.alive);return r==='asesino'&&g.cfg.prost==='blockall'?h.some(p=>p.id===t):h.length===1&&h[0].id===t};
 const die=(p,how)=>{const g=S.g;if(!p||!p.alive)return;p.alive=false;p.how=how;p.r=g.round;g.deaths.push(p.id);log(`${p.name} (${role(p.role).n}) ${how}`);if(p.role==='vengador')g.pending.push(p.id);
  if(g.lovers.includes(p.id))die(P(g.lovers.find(x=>x!==p.id)),'murió de amor')};
 const spent=id=>id==='carnicero'&&S.g.cfg.bCut==='none'&&S.g.cfg.bKill==='once'&&!!S.g.used;
@@ -324,17 +340,17 @@ const scene=`<svg viewBox="0 0 800 420" preserveAspectRatio="xMidYMax slice" rol
 /* ================= Instalación y uso sin conexión ================= */
 const hosted=/^http/.test(location.protocol)&&!/claude/.test(location.hostname),installed=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Mac/.test(navigator.platform)&&navigator.maxTouchPoints>1);
-let ask=null,offline=false;
+let ask=null,offline=false,newer=false;
 /* ================= Reglas para consultar ================= */
 const ul=a=>`<ul>${a.map(x=>`<li>${x}</li>`).join('')}</ul>`;
 const inPlay=()=>S.g?[...new Set(S.g.pool)]:Object.keys(counts()).filter(k=>counts()[k]);
 const soloOn=c=>c.bSide==='solo'&&inPlay().includes('carnicero');
-const facts=c=>{const solo=soloOn(c),blk=c.prost==='block',town=`<b>Gana:</b> con el pueblo, cuando no quedan asesinos${solo?' ni carnicero':''}.`,off=blk?['<b>Se anula</b> si esa noche lo visita la prostituta.']:[];
+const facts=c=>{const solo=soloOn(c),blk=c.prost!=='protect',all=c.prost==='blockall',town=`<b>Gana:</b> con el pueblo, cuando no quedan asesinos${solo?' ni carnicero':''}.`,off=blk?['<b>Se anula</b> si esa noche lo visita la prostituta.']:[];
  return {
- asesino:['<b>Mata:</b> a una sola persona por noche, entre todos. Puede ser cualquiera que no sea asesino. También pueden no matar.',`<b>Falla</b> si el médico salva a la víctima${blk?' o si la prostituta visita al último asesino vivo':' o si la prostituta la visita'}.`,`<b>Gana:</b> cuando los asesinos son tantos como el resto${solo?' y el carnicero ya cayó':''}.`],
+ asesino:['<b>Mata:</b> a una sola persona por noche, entre todos. Puede ser cualquiera que no sea asesino. También pueden no matar.',`<b>Falla</b> si el médico salva a la víctima${blk?(all?' o si la prostituta visita a cualquier asesino':' o si la prostituta visita al último asesino vivo'):' o si la prostituta la visita'}.`,`<b>Gana:</b> cuando los asesinos son tantos como el resto${solo?' y el carnicero ya cayó':''}.`],
  policia:['<b>Mata:</b> no.','<b>Poder:</b> señala a una persona por noche. Dios asiente si es asesino y niega si no lo es.',`El carnicero le da negativo${c.bSide==='solo'?', aunque juegue solo':''}.`,...off,town],
  medico:['<b>Mata:</b> no.',`<b>Cura:</b> a una persona por noche, incluso a sí mismo. ${c.medRepeat?'Puede repetir':'No puede repetir a la misma dos noches seguidas'}.`,'<b>Salva de</b> asesinos y carnicero. <b>No salva de</b> la votación, la venganza, el amor ni los cortes.',...off,town],
- prostituta:['<b>Mata:</b> no.',blk?'<b>Poder:</b> visita a una persona, que pierde su acción esa noche.':'<b>Protege:</b> la persona que visita no puede morir esa noche a manos de asesinos ni carnicero.','No puede elegirse a sí misma.',...(blk?['Si visita a un asesino y quedan otros, ellos matan igual.']:[]),town],
+ prostituta:['<b>Mata:</b> no.',blk?'<b>Poder:</b> visita a una persona, que pierde su acción esa noche.':'<b>Protege:</b> la persona que visita no puede morir esa noche a manos de asesinos ni carnicero.','No puede elegirse a sí misma.',...(blk?[all?'Si visita a cualquier asesino, esa noche no mata ninguno.':'Si visita a un asesino y quedan otros, ellos matan igual.']:[]),town],
  carnicero:[`<b>Mata:</b> ${{none:'no',once:'una vez en toda la partida, la noche que quiera',all:'a una persona cada noche, si quiere'}[c.bKill]}.`,...(c.bCut!=='none'?[`<b>Corta:</b> ${{mute:'la lengua: la persona no habla ese día, pero vota',hands:'las manos: la persona no vota ese día, pero habla',both:'lengua y manos: la persona no habla ni vota ese día'}[c.bCut]}. El médico no lo evita.`]:[]),...(c.bKill!=='none'&&c.bCut!=='none'?['Hace una sola cosa por noche: un dedo es cortar, un puño es matar.']:[]),'Puede elegir a cualquiera, también a un asesino.',...(c.bKill==='once'?['Si el médico salva a la víctima, el golpe se gasta igual.'+(blk?' Si lo anula la prostituta, no.':'')]:[]),...off,c.bSide==='solo'?'<b>Gana:</b> solo, si no quedan asesinos y sobrevive con un jugador más como máximo.':town],
  cupido:['<b>Mata:</b> no.','<b>Poder:</b> la primera noche enamora a dos personas y puede incluirse. Si muere una, muere la otra, y nadie lo puede evitar.',town+' Si los enamorados quedan como los dos últimos, ganan solo ellos.'],
  vengador:['<b>Mata:</b> una vez, al morir. Elige a cualquiera con vida y nadie lo puede salvar.','<b>Cuándo:</b> siempre que muera, sea de noche, por votación o por amor.',town],
@@ -345,11 +361,11 @@ const roleInfo=(x,c)=>facts(c)[x]||[esc(role(x).d),`<b>Gana:</b> con ${role(x).t
 const winRules=c=>{const on=x=>inPlay().includes(x),solo=soloOn(c);return ul([`<b>Pueblo:</b> cuando no quedan asesinos${solo?' ni carnicero':''}.`,`<b>Asesinos:</b> cuando son tantos como el resto${solo?' y el carnicero ya cayó':''}. Por ejemplo, un asesino y un vecino.`,
  ...(solo?['<b>Carnicero:</b> si no quedan asesinos y sobrevive con un jugador más como máximo.']:[]),...(on('bufon')?['<b>Bufón:</b> apenas lo eliminan por votación.']:[]),...(on('cupido')?['<b>Enamorados:</b> si quedan ellos dos solos, sean del bando que sean.']:[]),'<b>Nadie:</b> si mueren todos.','Los eliminados ganan con su bando. La app controla todo esto después de cada muerte y avisa sola.'])};
 /* Casos dudosos: solo los que pueden darse con los roles y reglas de esta partida */
-const doubts=c=>{const on=(...x)=>x.every(y=>inPlay().includes(y)),blk=c.prost==='block',bk=c.bKill!=='none',bc=c.bCut!=='none';return [
+const doubts=c=>{const on=(...x)=>x.every(y=>inPlay().includes(y)),blk=c.prost!=='protect',bk=c.bKill!=='none',bc=c.bCut!=='none';return [
  [1,'¿Alguien que muere de noche llega a usar su poder?','Sí. Todo lo de la noche ocurre a la vez, así que su acción vale igual.'],
  [on('medico'),'¿El médico puede salvar sin saber a quién atacaron?','Sí, siempre elige a ciegas. Dios no le dice si acertó.'],
  [on('medico','carnicero')&&bk,'¿Y si asesinos y carnicero atacan a la misma persona?','Muere una sola vez. Si el médico la salvó, sobrevive a los dos ataques.'],
- [on('prostituta')&&blk,'¿La prostituta frena el asesinato?','Solo si visita al último asesino vivo. Si quedan otros, matan igual.'],
+ [on('prostituta')&&blk,'¿La prostituta frena el asesinato?',c.prost==='blockall'?'Sí, si visita a cualquier asesino. Aunque queden otros, esa noche no matan.':'Solo si visita al último asesino vivo. Si quedan otros, matan igual.'],
  [on('prostituta','medico')&&blk,'¿Y si visita al médico?','Esa noche el médico no cura a nadie.'],
  [on('prostituta')&&!blk,'¿Y si visita a un asesino?','Lo protege como a cualquiera, pero él puede matar igual.'],
  [on('carnicero')&&bc,'¿Y si le cortan algo a alguien que muere esa noche?','El corte no tiene efecto.'],
@@ -364,8 +380,9 @@ const doubts=c=>{const on=(...x)=>x.every(y=>inPlay().includes(y)),blk=c.prost==
 const doubtsHTML=c=>doubts(c).map(([,q,a])=>`<details><summary>${q}</summary><p style="padding-bottom:10px">${a}</p></details>`).join('');
 const V={
 home(){const g=S.g,on=g&&g.phase!=='end';return `<div class="hero">${scene}</div><div class="home"><h1>Poliladron</h1><p class="dim">El pueblo duerme. Vos hacés de Dios.</p></div>
-<div class="foot">${on?`<button class="go" data-a="view" data-v="game">Seguir la partida${g.round?`, ronda ${g.round}`:''}</button><button data-a="new">Nueva partida</button>`:`<button class="go" data-a="new">Nueva partida</button>`}
-<div class="row"><button class="x" data-a="view" data-v="hist">Historial</button><button class="x" data-a="view" data-v="help">Guía de juego</button></div>${hosted&&!installed()?'<button data-a="install">Instalar en el celu</button>':''}${offline?'<p class="dim sm" role="status" style="text-align:center">Lista para jugar sin conexión</p>':''}</div>`},
+<div class="foot">${on?`<button class="go" data-a="view" data-v="game">Seguir la partida${g.round?`, ronda ${g.round}`:''}</button><div class="row"><button class="x" data-a="new">Nueva partida</button><button class="x" data-a="sheet" data-v="stop">Terminar</button></div>`:`<button class="go" data-a="new">Nueva partida</button>`}
+<div class="row"><button class="x" data-a="view" data-v="hist">Historial</button><button class="x" data-a="view" data-v="help">Guía de juego</button></div>${newer?'<button data-a="reload">Hay una versión nueva: actualizar</button>':''}${hosted&&!installed()?'<button data-a="install">Instalar en el celu</button>':''}${offline?'<p class="dim sm" role="status" style="text-align:center">Lista para jugar sin conexión</p>':''}<button class="txt sm" data-a="view" data-v="log">${S.seen===VERSION?`Versión ${VERSION}`:`Novedades de la versión ${VERSION}`}</button></div>`},
+log(){return `<div class="top"><b></b><button data-a="view" data-v="home">Volver</button></div><h2>Versiones y cambios</h2><p class="dim">Estás usando la ${VERSION}.</p><div class="list">${CHANGES.map(x=>{const [y,m,d]=x.d.split('-');return `<section><h3>${x.v}, ${x.t}</h3><p class="dim sm" style="margin-bottom:6px">${+d}/${+m}/${y}</p>${ul(x.c)}</section>`}).join('')}</div>`},
 setup(){const n=S.sel.length,err=setupError();const tabs=['Jugadores','Roles','Guía y reglas'];
  return `<div class="top"><b>Nueva partida</b><button data-a="view" data-v="home">Salir</button></div>
 <nav class="row step">${tabs.map((t,i)=>`<button data-a="tab" data-v="${i}" ${S.tab===i?'aria-current="step"':''}>${t}</button>`).join('')}</nav>${[tabPlayers,tabRoles,tabRules][S.tab]()}
@@ -385,9 +402,22 @@ ${sec('¿Qué pasa si…?',doubtsHTML(c))}
 ${sec('Muertes y votación',ul(['Las muertes de la noche se anuncian todas juntas al amanecer.','No se dice quién mató ni a quién salvaron.',c.reveal?'Al morir, se revela el rol.':'Al morir, no se revela el rol. Dios sigue llamando a los roles muertos para no delatarlos.','Quien muere de noche no deja últimas palabras.','Cada vivo tiene un voto y sale quien recibe más.',...(['hands','both'].includes(c.bCut)?['Con las manos cortadas no se vota ese día, pero se pueden recibir votos.']:[]),'Si hay empate, votan otra vez o no sale nadie.']))}
 ${sec('Consejos para Dios',ul(['Hacé la misma pausa con todos los roles, aunque uno no actúe.','Hablá siempre hacia el mismo lado, para no delatar dónde está cada uno.','Decí el nombre del rol, nunca el de la persona.','Si alguien espía o habla de noche, avisale una vez. Si repite, queda afuera.','Si marcaste algo mal, usá Deshacer.']))}</div><p class="dim sm">Cada grupo tiene sus variantes. Si juegan distinto, acuérdenlo antes de repartir.</p>`}
 };
-const tabPlayers=()=>`<section><h3 style="margin-bottom:10px">¿Cómo reparten los roles?</h3>${seg('deal',{app:['La app sortea','Pasan el teléfono y cada uno mira su rol'],cards:['Cartas físicas','Usan un mazo real y la app te guía']})}</section><form class="row" data-f="player"><input id="pname" class="x" placeholder="Nombre" aria-label="Nombre del jugador" maxlength="24" autocomplete="off" enterkeyhint="done"><button>Agregar</button></form>
-${S.roster.length?`<div><h3>${S.sel.length} juegan hoy</h3><p class="dim sm">Tocá un nombre para sumarlo o sacarlo. La lista queda guardada.</p></div><div class="tg">${S.roster.map(r=>`<button data-a="sel" data-v="${r.id}" aria-pressed="${S.sel.includes(r.id)}" class="${S.sel.includes(r.id)?'on':''}">${esc(r.name)}</button>`).join('')}</div>
-<details><summary>Borrar jugadores de la lista</summary><div class="row wrap">${S.roster.map(r=>`<span class="chip">${esc(r.name)}<button data-a="del" data-v="${r.id}" aria-label="Borrar a ${esc(r.name)}">✕</button></span>`).join('')}</div></details>`:`<p class="dim">Cargá a todos menos a vos, que hacés de Dios. Quedan guardados para la próxima.</p><button data-a="demo">Probar con 9 jugadores de ejemplo</button>`}`;
+/* Modo edición (Set con los marcados), formulario de grupo abierto y último borrado para deshacer */
+let edit=null,naming=false,trash=null;
+const same=(a,b)=>a.length===b.length&&a.every(x=>b.includes(x));
+const sortedRoster=()=>[...S.roster].sort((a,b)=>a.name.localeCompare(b.name,'es'));
+const tabPlayers=()=>{const n=S.sel.length,all=S.roster.length,G=S.groups,cur=G.find(g=>g.id===S.group),changed=cur&&!same(cur.ids,S.sel);
+ const undoBar=trash?`<div class="row priv" role="status"><span class="x">${esc(trash.msg)}</span><button data-a="untrash">Deshacer</button></div>`:'';
+ if(edit)return `<div class="row"><h3 class="x">Editar jugadores</h3><button data-a="edit">Listo</button></div>${undoBar}
+ ${all?`<div class="row"><p class="x dim sm">Marcá uno o varios.</p><button data-a="markall">${edit.size===all?'Desmarcar':'Marcar todos'}</button></div><div class="tg">${sortedRoster().map(r=>`<button data-a="markp" data-v="${r.id}" aria-pressed="${edit.has(r.id)}" class="${edit.has(r.id)?'on':''}">${esc(r.name)}</button>`).join('')}</div>`:'<p class="dim">No hay jugadores guardados.</p>'}
+ ${edit.size===1?`<form class="row" data-f="rename"><input id="rnm" class="x" value="${esc(S.roster.find(r=>edit.has(r.id))?.name)}" aria-label="Nombre nuevo" maxlength="24" autocomplete="off"><button>Renombrar</button></form>`:''}
+ ${edit.size?`<button data-a="delp">Borrar ${edit.size===1?'a '+esc(S.roster.find(r=>edit.has(r.id))?.name):`los ${edit.size} marcados`}</button>`:''}
+ ${G.length?`<section><h3>Grupos</h3><div class="list">${G.map(g=>`<form class="row" data-f="regroup" data-v="${g.id}"><input id="g-${g.id}" class="x" value="${esc(g.name)}" aria-label="Nombre del grupo" maxlength="30" autocomplete="off"><button>Guardar</button><button type="button" data-a="delg" data-v="${g.id}" aria-label="Borrar el grupo ${esc(g.name)}">Borrar</button></form>`).join('')}</div><p class="dim sm">Borrar un grupo no borra a sus jugadores.</p></section>`:''}`;
+ return `<section><h3 style="margin-bottom:10px">¿Cómo reparten los roles?</h3>${seg('deal',{app:['La app sortea','Pasan el teléfono y cada uno mira su rol'],cards:['Cartas físicas','Usan un mazo real y la app te guía']})}</section>
+${G.length?`<section><h3 style="margin-bottom:8px">Grupos guardados</h3><div class="row wrap">${G.map(g=>`<button data-a="useg" data-v="${g.id}" aria-pressed="${same(g.ids,S.sel)}" class="pill ${same(g.ids,S.sel)?'on':''}">${esc(g.name)} <span>${g.ids.length}</span></button>`).join('')}</div></section>`:''}
+<section><form class="row" data-f="player"><input id="pname" class="x" placeholder="Ana, Bruno, Carla" aria-label="Nombres de jugadores, separados por coma" autocomplete="off" autocapitalize="words" enterkeyhint="done"><button>Agregar</button></form><p class="dim sm" style="margin-top:6px">Uno o varios, separados por coma. También podés pegar una lista.</p></section>${undoBar}
+${all?`<div class="row wrap"><h3 class="x">${n} de ${all} juegan hoy</h3><button data-a="selall">${n===all?'Ninguno':'Todos'}</button><button data-a="edit">Editar</button></div><div class="tg">${sortedRoster().map(r=>`<button data-a="sel" data-v="${r.id}" aria-pressed="${S.sel.includes(r.id)}" class="${S.sel.includes(r.id)?'on':''}">${esc(r.name)}</button>`).join('')}</div>
+${naming?`<form class="row" data-f="group"><input id="gname" class="x" placeholder="Nombre del grupo" aria-label="Nombre del grupo" maxlength="30" autocomplete="off"><button>Guardar</button></form>`:n&&!G.some(g=>same(g.ids,S.sel))?`<div class="row wrap">${changed?`<button class="x" data-a="upg">Actualizar ${esc(cur.name)}</button>`:''}<button class="x" data-a="nameg">Guardar estos ${n} como grupo</button></div>`:''}`:`<p class="dim">Cargá a todos menos a vos, que hacés de Dios. Quedan guardados para la próxima.</p><button data-a="demo">Probar con 9 jugadores de ejemplo</button>`}`};
 const tabRoles=()=>{const c=counts(),n=S.sel.length,keys=[...Object.keys(ROLES).filter(k=>k!=='pueblo'),...S.cfg.custom.map(x=>x.id)];
  return `<div class="row"><p class="x"><b>${Math.max(0,n-total())} de Pueblo</b> <span class="dim">completan los ${n} jugadores.</span></p><button data-a="sheet" data-v="rules">Consultar reglas</button>${S.cfg.counts?'<button data-a="sug">Sugerido</button>':''}</div>
 <div class="list">${keys.map(k=>`<div class="row">${card(k)}<div class="x"><h3>${esc(role(k).n)}</h3><p class="dim sm">${esc(rdesc(k))}</p>${ROLES[k]?'':`<button class="txt sm" data-a="delrole" data-v="${k}">Borrar rol</button>`}</div><div class="num"><button data-a="dec" data-v="${k}" aria-label="Quitar ${esc(role(k).n)}" ${c[k]?'':'disabled'}>−</button><b>${c[k]||0}</b><button data-a="inc" data-v="${k}" aria-label="Sumar ${esc(role(k).n)}" ${ONE.includes(k)&&c[k]?'disabled':''}>+</button></div></div>`).join('')}</div>
@@ -433,7 +463,7 @@ night(g){const id=g.steps[g.step],head=top(`Noche ${g.round}`)+`<div class="bar"
  if(silent(id))return `${head}${say(closeL(id))}<div class="priv"><h3>Solo para vos</h3><p>${esc(role(id).n)}: ${esc(names(holders(id).map(p=>p.id)))}. Ya no hace falta volver a llamarlo de noche.</p></div><div class="foot"><button class="go" data-a="next">${next}</button></div>`;
  const h=holders(id),liv=h.filter(p=>p.alive),r=role(id),nm=h.length>1?(r.p||r.n):r.n,k=g.picks[id],idle=!liv.length||spent(id),done=idle||picked(id),bl=blocked(id),v=verdict(id);
  return `${head}${say(idle?wakeL(id)+'\n'+askL(id)+'\n\n'+closeL(id):done?closeL(id):(g.just===id?'':wakeL(id)+'\n')+askL(id))}<div class="priv"><h3>Solo para vos: ${esc(nm)}, ${esc(join(h.map(p=>p.name)))}</h3>
-${!liv.length?`<p>Ya no está con vida. Decí la frase igual, con una pausa en el medio, así nadie lo deduce.</p>`:spent(id)?'<p>Ya usó su único golpe. Decí la frase igual, con una pausa en el medio.</p>':`${bl?'<p>La prostituta visitó a esta persona: su acción no tiene efecto esta noche.</p>':''}${ROLES[id]?'':`<p>${esc(r.d)}</p>`}${id==='medico'&&!g.cfg.medRepeat&&g.lastSave&&P(g.lastSave).alive?`<p class="dim">No puede repetir a ${esc(P(g.lastSave).name)}.</p>`:''}
+${!liv.length?`<p>Ya no está con vida. Decí la frase igual, con una pausa en el medio, así nadie lo deduce.</p>`:spent(id)?'<p>Ya usó su único golpe. Decí la frase igual, con una pausa en el medio.</p>':`${bl?`<p>La prostituta visitó a ${liv.length>1?'un asesino: esta noche no muere nadie a manos de ellos':'esta persona: su acción no tiene efecto esta noche'}. Que elijan igual, así nadie lo nota.</p>`:''}${ROLES[id]?'':`<p>${esc(r.d)}</p>`}${id==='medico'&&!g.cfg.medRepeat&&g.lastSave&&P(g.lastSave).alive?`<p class="dim">No puede repetir a ${esc(P(g.lastSave).name)}.</p>`:''}
 ${usedNote(id)?`<p>${usedNote(id)}</p>`:''}${actBtns(id)}<div class="tg">${pickBtns(id)}</div>${v?`<p class="verdict" role="status">${esc(v[1])}</p>`:''}`}</div>
 <div class="foot"><button class="go" data-a="next" ${done?'':'disabled'}>${done?next:id==='cupido'?'Elegí dos personas':'Marcá a quién eligió'}</button></div>`},
 dawn(g){const d=g.deaths;
@@ -474,32 +504,46 @@ rules(){const c=cfg(),g=S.view==='game'&&S.g,now=g&&g.phase==='night'&&g.steps[g
  return `<div class="row"><h2 class="x">Consultar reglas</h2><button data-a="close">Cerrar</button></div><section><h3>Qué hace cada rol</h3><div class="list guide">${rs.map(x=>`<details ${x===now?'open':''}><summary>${esc(role(x).n)}</summary><div style="padding-bottom:10px">${ul(roleInfo(x,c))}</div></details>`).join('')}</div></section><section><h3 style="margin-bottom:6px">Quién gana y cuándo</h3>${winRules(c)}</section><section><h3>¿Qué pasa si…?</h3><div class="list guide">${doubtsHTML(c)}</div></section><p class="dim sm">Según los roles y reglas de esta partida. No muestra quién tiene cada rol.</p><button data-a="view" data-v="help">Abrir la guía completa</button>`},
 install(){return `<div class="row"><h2 class="x">Instalar</h2><button data-a="close">Cerrar</button></div><p>Queda con su ícono, a pantalla completa, y funciona sin internet.</p><ol style="margin:0;padding-left:22px">${(ios?['Abrí esta página en Safari.','Tocá el botón Compartir.','Elegí «Agregar a inicio» y confirmá.','Abrila una vez desde el ícono nuevo, todavía con internet.']:['Abrí el menú del navegador (los tres puntos).','Elegí «Instalar app» o «Agregar a pantalla principal».','Confirmá y abrila desde el ícono nuevo.']).map(x=>`<li style="padding:6px 0">${x}</li>`).join('')}</ol>${ios?'<p class="dim sm">Instalala antes de cargar jugadores: en iPhone, la app instalada guarda sus datos aparte de Safari.</p>':''}`},
 players(){const g=S.g;return `<div class="row"><h2 class="x">Jugadores</h2><button data-a="close">Cerrar</button></div><p class="dim sm">Pantalla secreta. Si te equivocaste, corregí el estado acá.</p><div class="list">${g.players.map(p=>`<div class="row ${p.alive?'':'dead'}">${p.role?card(p.role):''}<div class="x"><h3>${esc(p.name)}</h3><p class="sm">${p.role?esc(role(p.role).n):'Sin rol'}${g.lovers.includes(p.id)?', enamorado':''}</p></div>${g.round?`<button data-a="life" data-v="${p.id}">${p.alive?'Eliminar':'Revivir'}</button>`:''}</div>`).join('')}</div>${g.log.length?`<details><summary>Lo que pasó hasta ahora</summary>${logHTML(g.log)}</details>`:''}`},
-menu(){return `<div class="row"><h2 class="x">Opciones</h2><button data-a="close">Cerrar</button></div><h3>Cómo conducís</h3><div class="opts">${Object.entries(MODES).map(([k,[a,b]])=>`<button data-a="mode" data-v="${k}" aria-pressed="${cfg().mode===k}" class="${cfg().mode===k?'on':''}">${a}<small>${b}</small></button>`).join('')}</div><label class="sw"><span>La app lee cada frase en voz alta</span><input id="g-voice" type="checkbox" data-c="voice" ${cfg().voice?'checked':''}></label><h3>Estilo de la guía</h3><div class="opts">${Object.entries(TONES).map(([k,t])=>`<button data-a="tone" data-v="${k}" aria-pressed="${cfg().tone===k}" class="${cfg().tone===k?'on':''}">${t.n}<small>${t.d}</small></button>`).join('')}</div><button data-a="wind">${wind?'Apagar el viento':'Poner sonido de viento'}</button><button data-a="sheet" data-v="players">Ver jugadores y roles</button><button data-a="view" data-v="help">Ver la guía de juego</button><button data-a="view" data-v="home">Ir al inicio sin perder la partida</button>${S.g.round?'<button data-a="sheet" data-v="stop">Terminar la partida</button>':''}`},
-stop(){return `<h2>¿Cómo terminó?</h2><p class="dim">La partida se cierra y pasa al historial.</p>${Object.entries(WIN).filter(([k])=>k!=='solo'&&k!=='bufon'&&k!=='amor').map(([k,w])=>`<button data-a="stop" data-v="${k}">${w[0]}</button>`).join('')}<button class="txt" data-a="close">Seguir jugando</button>`},
+menu(){return `<div class="row"><h2 class="x">Opciones</h2><button data-a="close">Cerrar</button></div><div class="opts"><button data-a="view" data-v="home">Ir al inicio<small>La partida queda guardada</small></button><button data-a="sheet" data-v="stop">Terminar<small>Cerrar esta partida</small></button></div><h3>Cómo conducís</h3><div class="opts">${Object.entries(MODES).map(([k,[a,b]])=>`<button data-a="mode" data-v="${k}" aria-pressed="${cfg().mode===k}" class="${cfg().mode===k?'on':''}">${a}<small>${b}</small></button>`).join('')}</div><label class="sw"><span>La app lee cada frase en voz alta</span><input id="g-voice" type="checkbox" data-c="voice" ${cfg().voice?'checked':''}></label><h3>Estilo de la guía</h3><div class="opts">${Object.entries(TONES).map(([k,t])=>`<button data-a="tone" data-v="${k}" aria-pressed="${cfg().tone===k}" class="${cfg().tone===k?'on':''}">${t.n}<small>${t.d}</small></button>`).join('')}</div><button data-a="wind">${wind?'Apagar el viento':'Poner sonido de viento'}</button><button data-a="sheet" data-v="players">Ver jugadores y roles</button><button data-a="view" data-v="help">Ver la guía de juego</button>`},
+stop(){return `<h2>Terminar la partida</h2><p class="dim">Elegí cómo terminó para guardarla en el historial.</p>${Object.entries(WIN).filter(([k])=>k!=='solo'&&k!=='bufon'&&k!=='amor').map(([k,w])=>`<button data-a="stop" data-v="${k}">${w[0]}</button>`).join('')}<button data-a="drop">Salir sin guardar</button><button class="txt" data-a="close">Seguir jugando</button>`},
 replace(){return `<h2>Hay una partida en curso</h2><p>Si empezás otra, la actual se pierde y no queda en el historial.</p><button class="go" data-a="newok">Empezar otra</button><button data-a="close">Volver</button>`}
 };
 
 /* ================= Render y acciones ================= */
+/* Si una pantalla falla, nunca queda congelada: siempre hay salida */
+const rescue=()=>{sheet=null;return `<h2 style="margin-top:20vh">Esta pantalla falló</h2><p>Podés volver un paso atrás o cerrar la partida. Los jugadores y el historial siguen guardados.</p><div class="foot">${undo.length?'<button class="go" data-a="undo">Volver un paso atrás</button>':''}<button data-a="drop">Cerrar la partida</button></div>`};
 const render=(keep=true)=>{const f=document.activeElement,fk=f?.id?'#'+CSS.escape(f.id):f?.dataset?.a?`[data-a="${f.dataset.a}"][data-v="${CSS.escape(f.dataset.v||'')}"]`:null,y=scrollY;
  if(S.view==='game'&&!S.g)S.view='home';
  const ph=S.view==='game'&&['dawn','avenge','day','vote','out'].includes(S.g.phase)?'day':S.view==='game'&&S.g.phase==='night'&&imm()?'dark':'night';document.documentElement.dataset.ph=ph;document.querySelector('meta[name=theme-color]').content=ph==='day'?'#ffcfb3':ph==='dark'?'#0d0308':'#2b0b1d';
- app.innerHTML=V[S.view]();
+ let html;try{html=V[S.view]()}catch(e){console.error(e);html=rescue()}
+ app.innerHTML=html;
  if(sheet){const q=$('sheet');if(sheet!=='rules'||q.dataset.s!=='rules'||!dlg.open)q.innerHTML=SH[sheet]();if(q.dataset.s!==sheet)dlg.scrollTop=0;q.dataset.s=sheet;if(!dlg.open)dlg.showModal()}else if(dlg.open)dlg.close();
  if(keep){scrollTo(0,y);if(fk)try{document.querySelector((sheet?'dialog ':'main ')+fk)?.focus({preventScroll:true})}catch{}}else scrollTo(0,0);save();after()};
 /* Voz y viento acompañan la pantalla. Solo después de un toque: los navegadores no dejan sonar antes. */
 let said='';
 const after=()=>{const g=S.view==='game'&&S.g,k=g&&g.phase!=='deal'?[g.id,g.round,g.phase,g.step,g.pending[0],line].join():'';
- if(k!==said){said=k;self.speechSynthesis?.cancel();if(k&&cfg().voice&&navigator.userActivation?.hasBeenActive!==false)speak(line)}
+ if(k!==said){said=k;if(self.speechSynthesis?.speaking)speechSynthesis.cancel();if(k&&cfg().voice&&navigator.userActivation?.hasBeenActive!==false)speak(line)}
  const on=g&&imm()&&cfg().amb&&g.phase==='night';if(g&&imm()?!!on!==!!wind:wind&&!g)if(navigator.userActivation?.hasBeenActive!==false)toggleWind()};
+const keepTrash=msg=>{trash={msg,data:JSON.stringify({roster:S.roster,sel:S.sel,groups:S.groups,group:S.group})}};
 const stepOn=()=>{const g=S.g;g.just=null;if(g.steps[g.step]==='cupido')g.lovers=g.picks.cupido||[];if(g.step<g.steps.length-1)g.step++;else resolveNight()};
 const A={
  async install(){if(!ask){sheet='install';render();return 1}const p=ask;ask=null;p.prompt();await p.userChoice.catch(()=>{});render();return 1},
- view(v){if(v==='help')S.back=S.view;S.view=v;sheet=null;return 0},
+ reload(){location.reload();return 1},
+ view(v){if(v==='help')S.back=S.view;if(v==='log')S.seen=VERSION;S.view=v;sheet=null;return 0},
  new(){if(S.g&&S.g.phase!=='end'){sheet='replace';return}return A.newok()},
  newok(){S.g=null;sheet=null;S.view='setup';S.tab=0;return 0},
- tab(v){S.tab=+v;return 0},
+ tab(v){S.tab=+v;edit=null;naming=false;trash=null;return 0},
  sel(v){S.sel=S.sel.includes(v)?S.sel.filter(x=>x!==v):[...S.sel,v]},
- del(v){S.roster=S.roster.filter(r=>r.id!==v);S.sel=S.sel.filter(x=>x!==v)},
+ selall(){S.sel=S.sel.length===S.roster.length?[]:S.roster.map(r=>r.id)},
+ edit(){edit=edit?null:new Set;naming=false;trash=null;return 0},
+ markp(v){edit.has(v)?edit.delete(v):edit.add(v)},
+ markall(){edit=new Set(edit.size===S.roster.length?[]:S.roster.map(r=>r.id))},
+ delp(){const d=[...edit],one=S.roster.find(r=>r.id===d[0]);keepTrash(d.length===1?`Borraste a ${one.name}.`:`Borraste ${d.length} jugadores.`);const ok=x=>!d.includes(x);S.roster=S.roster.filter(r=>ok(r.id));S.sel=S.sel.filter(ok);S.groups=S.groups.map(g=>({...g,ids:g.ids.filter(ok)})).filter(g=>g.ids.length);edit=new Set},
+ delg(v){const g=S.groups.find(x=>x.id===v);keepTrash(`Borraste el grupo ${g.name}.`);S.groups=S.groups.filter(x=>x.id!==v);if(S.group===v)S.group=null},
+ untrash(){if(trash)Object.assign(S,JSON.parse(trash.data));trash=null},
+ useg(v){const g=S.groups.find(x=>x.id===v);S.sel=[...g.ids];S.group=v;naming=false},
+ upg(){const g=S.groups.find(x=>x.id===S.group);if(g)g.ids=[...S.sel]},
+ nameg(){naming=true;setTimeout(()=>$('gname')?.focus())},
  demo(){S.roster=['Ana','Bruno','Carla','Diego','Elena','Fede','Gaby','Hugo','Inés'].map(name=>({id:uid(),name}));S.sel=S.roster.map(r=>r.id)},
  inc(v){S.cfg.counts={...counts(),[v]:(counts()[v]||0)+1}},dec(v){S.cfg.counts={...counts(),[v]:Math.max(0,(counts()[v]||0)-1)}},sug(){S.cfg.counts=null},
  add(){showAdd=true},delrole(v){S.cfg.custom=S.cfg.custom.filter(c=>c.id!==v);if(S.cfg.counts)delete S.cfg.counts[v]},
@@ -524,24 +568,31 @@ const A={
  undo(){if(!undo.length)return;const id=S.g.id;if(S.g.phase==='end')S.hist=S.hist.filter(h=>h.id!==id);S.g=JSON.parse(undo.pop());peek=false;return 0},
  life(v){mark();const p=P(v);p.alive=!p.alive;if(p.alive){delete p.how;delete p.r;S.g.deaths=S.g.deaths.filter(x=>x!==v);S.g.pending=S.g.pending.filter(x=>x!==v)}else{p.how='fue eliminado por Dios';p.r=S.g.round}delete S.g.votes[v];log(`Corrección: ${p.name} ${p.alive?'vuelve al juego':'queda fuera'}`)},
  mode(v){S.g.cfg.mode=S.cfg.mode=v;if(v==='immersive')sheet=null},sheet(v){sheet=v},close(){sheet=null},tone(v){S.g.cfg.tone=S.cfg.tone=v},
- stop(v){mark();sheet=null;finish(v);return 0},
+ stop(v){mark();sheet=null;finish(v);S.view='game';return 0},
+ drop(){S.g=null;undo=[];sheet=null;S.view='home';return 0},
  speak(){speak(line);return 1},wind(){toggleWind();if(imm())S.cfg.amb=cfg().amb=!!wind},
  copy(v,k,b){const g=S.g,t=`Poliladron: ${WIN[g.winner][0]}\nGanadores: ${join(g.players.filter(p=>wonBy(p,g.winner)).map(p=>p.name))||'nadie'}\n\n`+g.players.map(p=>`${p.name}: ${role(p.role).n}`).join('\n')+'\n\n'+g.log.map(e=>`Ronda ${e.r}: ${e.t}`).join('\n');(navigator.clipboard?.writeText(t)||Promise.reject()).then(()=>b.textContent='Copiada',()=>b.textContent='No se pudo copiar');return 1}
 };
 const ctxSafe=()=>{try{ctx()}catch{}};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const a=b.dataset.a;navigator.vibrate?.(12);const r=A[a](b.dataset.v,b.dataset.k,b);if(r!==1)render(r!==0);awake()});
 document.addEventListener('change',e=>{const d=e.target.dataset;if(d.c){S.cfg[d.c]=e.target.checked;if(S.g)S.g.cfg[d.c]=e.target.checked;render()}else if(d.r){mark();P(d.r).role=e.target.value||null;render()}});
-document.addEventListener('submit',e=>{e.preventDefault();const f=e.target.dataset.f;if(f==='player'){const n=$('pname').value.trim();if(!n)return;const old=S.roster.find(r=>r.name.toLowerCase()===n.toLowerCase());if(old){if(!S.sel.includes(old.id))S.sel.push(old.id)}else{const p={id:uid(),name:n};S.roster.push(p);S.sel.push(p.id)}render();$('pname').value='';$('pname').focus()}
+document.addEventListener('input',e=>{if(e.target.id==='rnm')e.target.setCustomValidity('')});
+document.addEventListener('paste',e=>{const t=e.clipboardData?.getData('text')||'';if(e.target.id==='pname'&&/\n/.test(t)){e.preventDefault();const i=e.target,add=t.split(/\s*\n\s*/).filter(Boolean).join(', ');i.value=(i.value.trim()?i.value.trim().replace(/,$/,'')+', ':'')+add}});
+document.addEventListener('submit',e=>{e.preventDefault();const f=e.target.dataset.f;if(f==='player'){const known=t=>S.roster.find(r=>r.name.toLowerCase()===t.toLowerCase()),list=$('pname').value.split(/[,;\n]+/).map(t=>t.replace(/^\s*(\d+[.)-]|[-•*])\s*/,'').trim().slice(0,24)).filter(Boolean);if(!list.length)return;
+  for(const n of list){let p=known(n);if(!p){p={id:uid(),name:n};S.roster.push(p)}if(!S.sel.includes(p.id))S.sel.push(p.id)}trash=null;render();$('pname').value='';$('pname').focus()}
+ if(f==='rename'){const n=$('rnm').value.trim(),p=S.roster.find(r=>edit.has(r.id));if(!n||!p)return;if(S.roster.some(r=>r!==p&&r.name.toLowerCase()===n.toLowerCase())){$('rnm').setCustomValidity('Ya hay un jugador con ese nombre');$('rnm').reportValidity();return}p.name=n;edit=new Set;render()}
+ if(f==='group'){const n=$('gname').value.trim();if(!n)return;const g={id:uid(),name:n,ids:[...S.sel]},old=S.groups.findIndex(x=>x.name.toLowerCase()===n.toLowerCase());if(old>=0){g.id=S.groups[old].id;S.groups[old]=g}else S.groups.push(g);S.group=g.id;naming=false;render()}
+ if(f==='regroup'){const g=S.groups.find(x=>x.id===e.target.dataset.v),n=$('g-'+g.id).value.trim();if(n)g.name=n;document.activeElement?.blur();render()}
  if(f==='role'){const c={id:'x'+uid(),name:'',n:$('rn').value.trim(),d:$('rd').value.trim()||'Rol propio.',team:$('rt').value,wake:$('rw').checked};if(!c.n)return;const k=counts();S.cfg.custom.push(c);S.cfg.counts={...k,[c.id]:1};showAdd=false;render()}});
 const setPeek=v=>{if(peek===v||S.view!=='game'||S.g?.phase!=='deal')return;const b=document.querySelector('[data-peek]');if(!b)return;peek=v;b.innerHTML=flipIn(S.g.players[S.g.di]);b.classList.toggle('up',v);if(v&&!S.g.seen){S.g.seen=true;const n=document.querySelector('[data-a=seen]');n.disabled=false;n.textContent='Ya lo vi, siguiente';save()}};
 document.addEventListener('pointerdown',e=>{if(e.target.closest('[data-peek]'))setPeek(true)});
 for(const x of ['pointerup','pointercancel','blur'])addEventListener(x,()=>setPeek(false));
 document.addEventListener('contextmenu',e=>{if(e.target.closest('[data-peek]'))e.preventDefault()});
 document.addEventListener('keydown',e=>{if(e.target.matches?.('[data-peek]')&&(e.key===' '||e.key==='Enter')){e.preventDefault();setPeek(true)}});document.addEventListener('keyup',()=>setPeek(false));
-dlg.addEventListener('cancel',e=>{e.preventDefault();sheet=null;render()});dlg.addEventListener('click',e=>{if(e.target===dlg){sheet=null;render()}});
+dlg.addEventListener('close',()=>{if(sheet&&!dlg.open){sheet=null;render()}});dlg.addEventListener('cancel',e=>{e.preventDefault();sheet=null;render()});dlg.addEventListener('click',e=>{if(e.target===dlg){sheet=null;render()}});
 setInterval(()=>{const el=$('clock');if(!el||!S.g?.clock?.end)return;const l=left();el.textContent=mmss(l);if(!l&&!S.g.clock.rang){S.g.clock.rang=true;S.g.clock.left=0;S.g.clock.end=null;bell();render()}},250);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)awake()});
-const boot=d=>{S=d?.cfg?d:load()||fresh();render(false)};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){awake();if(hosted)navigator.serviceWorker?.getRegistration().then(x=>x?.update()).catch(()=>{})}});
+const boot=d=>{S=normal(d)||load()||fresh();render(false)};
 const hot=self.claude?.hot;hot?.snapshot?.(()=>S);if(hot?.ready)hot.ready(boot);else boot(hot?.data);
 /* App instalable: solo en tu servidor, no en la vista previa */
 if(hosted&&'serviceWorker' in navigator){
@@ -549,6 +600,8 @@ if(hosted&&'serviceWorker' in navigator){
  const home=()=>{if(S.view==='home')render()};
  addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e;home()});
  addEventListener('appinstalled',()=>{ask=null;sheet=null;render()});
+ const had=!!navigator.serviceWorker.controller;
+ navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had){newer=true;home()}});
  navigator.serviceWorker.register('/sw.js',{updateViaCache:'none'}).then(()=>navigator.serviceWorker.ready).then(()=>{offline=true;home()}).catch(()=>{});
  navigator.storage?.persist?.().catch(()=>{});
 }

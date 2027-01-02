@@ -17,3 +17,6 @@ Los datos se guardan en el navegador de cada dispositivo.
 
 ## Instalar y usar sin conexión
 Es una PWA. En Android: botón Instalar. En iPhone: Safari, Compartir, Agregar a inicio. Se guarda entera en el teléfono (`public/sw.js`). Si agregás archivos a `public`, sumalos a `FILES`. Requiere HTTPS, que Railway ya da.
+
+## Versiones
+Agregá la versión nueva arriba de `CHANGES`, en `public/index.html`, y corré `npm run changelog`: actualiza `CHANGELOG.md` y `package.json`.
