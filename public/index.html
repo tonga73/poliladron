@@ -85,7 +85,14 @@ const ROLES={
 };
 const ORDER=['cupido','prostituta','asesino','carnicero','medico','policia'];
 const ONE=['cupido','carnicero','prostituta','policia','medico','alcalde','bufon','vengador'];
-const BUTCH={once:['Un solo golpe','Una vez por partida puede matar de noche. Juega con el pueblo.'],mute:['Corta lenguas','Cada noche elige a alguien que no podrá hablar durante el día.'],hands:['Corta manos','Cada noche elige a alguien que no podrá votar durante el día.'],both:['Doble golpe','Lengua y manos: cada noche elige a alguien que no podrá hablar ni votar durante el día.'],solo:['Va por su cuenta','Mata todas las noches y gana si queda último.']};
+/* El carnicero se arma con tres reglas que se combinan: cuándo mata, qué corta y con quién juega */
+const KILL={none:['Nunca'],once:['Una vez','En toda la partida'],all:['Todas las noches']};
+const CUT={none:['Nada'],mute:['Lengua','Ese día no habla'],hands:['Manos','Ese día no vota'],both:['Doble golpe','Ni habla ni vota']};
+const SIDE={pueblo:['Con el pueblo'],solo:['Por su cuenta','Gana si queda último']};
+/* Partidas y preferencias guardadas con la regla anterior */
+const migrate=c=>{if(c.butcher&&!c.bKill){const b=c.butcher;c.bKill=b==='once'?'once':b==='solo'?'all':'none';c.bCut=['mute','hands','both'].includes(b)?b:'none';c.bSide=b==='solo'?'solo':'pueblo'}delete c.butcher;return c};
+const butcherText=c=>{const k={none:'',once:'una vez por partida puede matar',all:'puede matar todas las noches'}[c.bKill],t={none:'',mute:'le corta la lengua a alguien',hands:'le corta las manos a alguien',both:'le corta lengua y manos a alguien'}[c.bCut];
+ const x=k&&t?(c.bKill==='once'?`Cada noche ${t}, o usa su único golpe para matar`:`Cada noche elige: ${t} o lo mata`):k?k[0].toUpperCase()+k.slice(1):t?`Cada noche ${t}`:'No tiene poderes';return x+(c.bSide==='solo'?'. Juega por su cuenta.':'. Juega con el pueblo.')};
 const PROST={block:['Anula','La persona visitada pierde su acción esa noche.'],protect:['Protege','La persona visitada no puede morir esa noche.']};
 
 /* ================= Guiones ================= */
@@ -208,14 +215,14 @@ const KEY='poliladron-v1',$=i=>document.getElementById(i),app=$('app'),dlg=$('dl
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
 const uid=()=>Math.random().toString(36).slice(2,9);
 const fresh=()=>({view:'home',tab:0,roster:[],sel:[],hist:[],g:null,
- cfg:{tone:'detallado',mode:'guided',voice:false,amb:true,secs:180,reveal:true,medRepeat:false,butcher:'once',prost:'block',deal:'app',deck:'fr',ident:'night',counts:null,custom:[]}});
+ cfg:{tone:'detallado',mode:'guided',voice:false,amb:true,secs:180,reveal:true,medRepeat:false,bKill:'once',bCut:'none',bSide:'pueblo',prost:'block',deal:'app',deck:'fr',ident:'night',counts:null,custom:[]}});
 let S=fresh(),undo=[],sheet=null,peek=false,showAdd=false;
-const load=()=>{try{const s=JSON.parse(localStorage.getItem(KEY));if(s?.cfg){const d=fresh().cfg;s.cfg={...d,...s.cfg};if(s.g)s.g.cfg={...d,...s.g.cfg};return s}}catch{}};
+const load=()=>{try{const s=JSON.parse(localStorage.getItem(KEY));if(s?.cfg){const d=fresh().cfg;s.cfg={...d,...migrate(s.cfg)};if(s.g)s.g.cfg={...d,...migrate(s.g.cfg)};return s}}catch{}};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
 const cfg=()=>S.g?.cfg||S.cfg;
 const role=id=>ROLES[id]||(cfg().custom.find(c=>c.id===id))||S.cfg.custom.find(c=>c.id===id)||ROLES.pueblo;
-const rdesc=id=>id==='carnicero'?BUTCH[cfg().butcher][1]:id==='prostituta'?'Cada noche visita a alguien. '+PROST[cfg().prost][1]:role(id).d;
-const team=p=>p.role==='carnicero'&&cfg().butcher==='solo'?'solo':role(p.role).team;
+const rdesc=id=>id==='carnicero'?butcherText(cfg()):id==='prostituta'?'Cada noche visita a alguien. '+PROST[cfg().prost][1]:role(id).d;
+const team=p=>p.role==='carnicero'&&cfg().bSide==='solo'?'solo':role(p.role).team;
 const pl=(s,n)=>s.replace(/\[([^|\]]*)\|([^\]]*)\]/g,(_,a,b)=>n>1?b:a);
 const join=a=>a.length<2?a[0]||'':a.slice(0,-1).join(', ')+' y '+a.at(-1);
 const P=id=>S.g.players.find(p=>p.id===id);
@@ -230,7 +237,7 @@ const withArt=(id,n)=>{const x=role(id),nm=n>1?(x.p||x.n):x.n;return id==='cupid
 const fill=(t,id)=>{const n=howMany(id),x=role(id);return pl(t.replaceAll('{R}',n>1?(x.p||x.n):x.n).replaceAll('{A}',withArt(id,n)),n).replace(/\bde el /g,'del ').replace(/(^|\n|\. )([a-záéíóú])/g,(_,a,b)=>a+b.toUpperCase())};
 const turn=st=>(S.g.round-1)*7+st;
 const wakeL=(id,st=S.g.step)=>fill(vary('wake',T().wake,turn(st)),id),closeL=(id,st=S.g.step)=>fill(vary('close',T().close,turn(st)),id);
-const askL=id=>fill(S.g.round===1&&T().full?.[id]||vary('ask'+id,T().ask[id]||T().ask.x),id);
+const askL=id=>fill(S.g.round===1&&T().full?.[id]||vary('ask'+id,T().ask[id]||T().ask.x),id)+(id==='carnicero'&&cfg().bCut!=='none'&&cfg().bKill!=='none'?'\nUn dedo, cortar. Un puño, matar.':'');
 const names=ids=>join(ids.map(i=>P(i).name));
 /* La primera muerte recuerda que se sigue jugando en equipo */
 const ghostL=d=>S.g.players.filter(p=>!p.alive).length===d.length&&d.length?'\n\n'+pl(T().ghost,d.length):'';
@@ -262,7 +269,7 @@ const suggest=n=>({asesino:n<7?1:n<12?2:3,policia:1,medico:n>4?1:0,prostituta:n>
 const counts=()=>S.cfg.counts||suggest(S.sel.length);
 const total=()=>Object.values(counts()).reduce((a,b)=>a+b,0);
 const evils=()=>Object.entries(counts()).reduce((a,[k,v])=>a+(role(k).team==='mal'?v:0),0);
-const setupError=()=>{const n=S.sel.length;if(n<4)return 'Hacen falta al menos 4 jugadores.';if(total()>n)return `Hay ${total()} roles para ${n} jugadores. Quitá ${total()-n}.`;if(!counts().asesino)return 'Tiene que haber al menos un asesino.';if(evils()*2>=n)return 'Hay demasiados asesinos: ganarían al empezar.'};
+const setupError=()=>{const n=S.sel.length;if(n<4)return 'Hacen falta al menos 4 jugadores.';if(total()>n)return `Hay ${total()} roles para ${n} jugadores. Quitá ${total()-n}.`;if(!counts().asesino)return 'Tiene que haber al menos un asesino.';if(evils()*2>=n)return 'Hay demasiados asesinos: ganarían al empezar.';if(counts().carnicero&&S.cfg.bKill==='none'&&S.cfg.bCut==='none')return 'El carnicero no tiene poderes: elegí si mata o corta.'};
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const log=t=>S.g.log.push({r:S.g.round,t});
 const newGame=()=>{const pool=Object.entries(counts()).flatMap(([k,v])=>Array(v).fill(k));while(pool.length<S.sel.length)pool.push('pueblo');shuffle(pool);
@@ -271,13 +278,16 @@ const newGame=()=>{const pool=Object.entries(counts()).flatMap(([k,v])=>Array(v)
   players:S.sel.map((id,i)=>({id,name:S.roster.find(r=>r.id===id).name,role:auto?pool[i]:null,alive:true}))};S.view='game'};
 const holders=r=>S.g.players.filter(p=>p.role===r);
 const silent=r=>!ORDER.includes(r)&&!cfg().custom.find(c=>c.id===r)?.wake;
-const startNight=()=>{const g=S.g;g.round++;g.phase='night';g.step=0;g.picks={};g.deaths=[];g.votes={};g.silenced=null;g.handless=null;g.clock=null;
+const startNight=()=>{const g=S.g;g.round++;g.phase='night';g.step=0;g.picks={};g.deaths=[];g.votes={};g.silenced=null;g.handless=null;g.act=null;g.clock=null;
  const u=g.unk||[],custom=g.cfg.custom.filter(c=>c.wake).map(c=>c.id),quiet=u.filter(silent);
- g.steps=['sleep',...['cupido',...quiet,...ORDER.slice(1,-1),...custom,'policia'].filter(r=>{if(u.includes(r))return true;const h=holders(r);if(!h.length)return false;if(r==='cupido'&&g.round>1)return false;if(r==='carnicero'&&g.cfg.butcher==='once'&&g.used)return !g.cfg.reveal;return h.some(p=>p.alive)||!g.cfg.reveal})]};
+ g.steps=['sleep',...['cupido',...quiet,...ORDER.slice(1,-1),...custom,'policia'].filter(r=>{if(u.includes(r))return true;const h=holders(r);if(!h.length)return false;if(r==='cupido'&&g.round>1)return false;if(spent(r))return !g.cfg.reveal;return h.some(p=>p.alive)||!g.cfg.reveal})]};
 const blocked=r=>{const g=S.g,t=g.cfg.prost==='block'&&g.picks.prostituta?.[0];if(!t||!holders('prostituta').some(p=>p.alive))return false;const h=holders(r).filter(p=>p.alive);return r!=='prostituta'&&h.length===1&&h[0].id===t};
 const die=(p,how)=>{const g=S.g;if(!p||!p.alive)return;p.alive=false;p.how=how;p.r=g.round;g.deaths.push(p.id);log(`${p.name} (${role(p.role).n}) ${how}`);if(p.role==='vengador')g.pending.push(p.id);
  if(g.lovers.includes(p.id))die(P(g.lovers.find(x=>x!==p.id)),'murió de amor')};
-const CUTS=['mute','hands','both'];
+const spent=id=>id==='carnicero'&&S.g.cfg.bCut==='none'&&S.g.cfg.bKill==='once'&&!!S.g.used;
+/* ¿Puede elegir entre cortar y matar esta noche? */
+const canChoose=()=>{const c=S.g.cfg;return c.bCut!=='none'&&(c.bKill==='all'||c.bKill==='once'&&!S.g.used)};
+const butcherAct=()=>S.g.cfg.bCut==='none'?'kill':canChoose()&&S.g.act==='kill'?'kill':'cut';
 /* Qué le cortó el carnicero a esta persona hoy */
 const cutText=id=>{const g=S.g,m=g.silenced===id,h=g.handless===id;return m&&h?'no puede hablar ni votar hoy':m?'no puede hablar hoy':h?'no puede votar hoy':''};
 const cutVictim=()=>{const p=P(S.g.silenced||S.g.handless);return p?.alive?p:null};
@@ -286,7 +296,7 @@ const resolveNight=()=>{S.g.players.forEach(p=>p.role??='pueblo');const g=S.g,k=
  g.lastSave=k.medico?.[0]||null;
  for(const r of g.steps.slice(1))if(k[r]?.length&&holders(r).some(p=>p.alive))log(`${role(r).n}: ${join(k[r].map(i=>P(i).name))}${blocked(r)?' (anulado)':''}`);
  const hits=[];if(can('asesino'))hits.push([k.asesino[0],'murió a manos de los asesinos']);
- if(can('carnicero')){if(CUTS.includes(g.cfg.butcher)){const v=k.carnicero[0];if(g.cfg.butcher!=='hands')g.silenced=v;if(g.cfg.butcher!=='mute')g.handless=v;log(`${P(v).name} ${cutText(v)}`)}else{hits.push([k.carnicero[0],'murió a manos del carnicero']);g.used=true}}
+ if(can('carnicero')){if(butcherAct()==='cut'){const v=k.carnicero[0];if(g.cfg.bCut!=='hands')g.silenced=v;if(g.cfg.bCut!=='mute')g.handless=v;log(`${P(v).name} ${cutText(v)}`)}else{hits.push([k.carnicero[0],'murió a manos del carnicero']);g.used=true}}
  g.saved=[...new Set(hits.filter(h=>safe.has(h[0])).map(h=>h[0]))];g.saved.forEach(i=>log(`${P(i).name} se salvó`));
  hits.filter(h=>!safe.has(h[0])).forEach(h=>die(P(h[0]),h[1]));
  if(!g.deaths.length)log('No murió nadie');g.phase='dawn'};
@@ -327,23 +337,23 @@ game(){const g=S.g;return ((imm()&&I[g.phase])||G[g.phase])(g)},
 hist(){const st={};S.hist.forEach(h=>h.players.forEach(p=>{const s=st[p.id]??={n:p.name,j:0,g:0};s.j++;if(p.won)s.g++}));const rk=Object.values(st).sort((a,b)=>b.g-a.g||a.j-b.j);
  return `<div class="top"><b></b><button data-a="view" data-v="home">Volver</button></div><h2>Historial</h2>${S.hist.length?`<section><h3>Victorias por jugador</h3><div class="list">${rk.map(r=>`<div class="row"><span class="x">${esc(r.n)}</span><b>${r.g} de ${r.j}</b></div>`).join('')}</div></section>
 <section><h3>Partidas</h3><div class="list">${S.hist.map(h=>`<details><summary>${WIN[h.w][0]}, ${new Date(h.at).toLocaleDateString('es-AR',{day:'numeric',month:'short'})}</summary><p class="dim">${h.players.map(p=>`${esc(p.name)}: ${esc(p.role)}${p.won?' (ganó)':''}`).join('. ')}.</p>${logHTML(h.log)}</details>`).join('')}</div></section>`:'<p class="dim">Cuando termine una partida, acá vas a ver quién ganó, qué rol tuvo cada uno y la crónica completa.</p>'}`},
-help(){const c=cfg(),cutRules=['Puede elegir a cualquiera, también a un asesino, y repetir víctima.','Dura un solo día, y el médico no lo evita.'],sec=(t,h,o)=>`<details ${o?'open':''}><summary><h3>${t}</h3></summary>${h}</details>`,ul=a=>`<ul>${a.map(x=>`<li>${x}</li>`).join('')}</ul>`;
+help(){const c=cfg(),sec=(t,h,o)=>`<details ${o?'open':''}><summary><h3>${t}</h3></summary>${h}</details>`,ul=a=>`<ul>${a.map(x=>`<li>${x}</li>`).join('')}</ul>`;
  const can={
  asesino:['Matan a una sola persona por noche, entre todos.','Pueden elegir a cualquiera que no sea asesino.','Se ponen de acuerdo con señas. También pueden no matar.'],
- policia:['No mata. Investiga a una persona por noche.','Dios asiente si es asesino y niega si no lo es.',c.butcher==='solo'?'El carnicero le da negativo, aunque juegue solo.':'El carnicero le da negativo: juega con el pueblo.'],
+ policia:['No mata. Investiga a una persona por noche.','Dios asiente si es asesino y niega si no lo es.',c.bSide==='solo'?'El carnicero le da negativo, aunque juegue solo.':'El carnicero le da negativo: juega con el pueblo.'],
  medico:['No mata. Salva a una persona por noche, incluso a sí mismo.',c.medRepeat?'Puede repetir a la misma persona.':'No puede salvar a la misma persona dos noches seguidas.','Salva de asesinos y carnicero. No salva de la votación, la venganza ni el amor.'],
  prostituta:c.prost==='block'?['No mata. Visita a cualquiera menos a sí misma.','La persona visitada pierde su acción esa noche.','Si visita a un asesino y quedan otros, ellos matan igual.']:['No mata. Visita a cualquiera menos a sí misma.','La persona visitada no puede morir esa noche.','Protege de asesinos y carnicero.'],
- carnicero:{once:['Mata una sola vez en toda la partida, la noche que quiera.','Puede elegir a cualquiera, también a un asesino.','Si el médico salva a la víctima, el golpe se gasta igual.'],mute:['No mata. Le corta la lengua a alguien: ese día no habla, pero vota.',...cutRules],hands:['No mata. Le corta las manos a alguien: ese día no vota, pero habla.',...cutRules],both:['No mata. Le corta lengua y manos a una misma persona: ese día no habla ni vota.',...cutRules],solo:['Mata a una persona cada noche, también a asesinos.','Juega solo: gana si no quedan asesinos y sobrevive con un jugador más como máximo.']}[c.butcher],
+ carnicero:[butcherText(c),...(c.bKill!=='none'&&c.bCut!=='none'?['Con la mano lo dice: un dedo es cortar, un puño es matar. Hace una sola cosa por noche.']:[]),'Puede elegir a cualquiera, también a un asesino.',...(c.bCut!=='none'?['El corte dura un solo día y el médico no lo evita.']:[]),...(c.bKill==='once'?['Si el médico salva a la víctima, el golpe se gasta igual.']:[]),...(c.bSide==='solo'?['Gana si no quedan asesinos y sobrevive con un jugador más como máximo.']:[])],
  cupido:['No mata. Solo actúa la primera noche.','Elige a dos personas y puede incluirse. Si muere una, muere la otra.','Si los enamorados quedan últimos, ganan ellos.'],
  vengador:['No despierta para actuar. Si muere, de noche o por votación, se lleva a quien elija.','Puede llevarse a cualquiera con vida, y nadie lo puede salvar.'],
  alcalde:['No mata. Su voto vale doble.','No está obligado a decir que es el alcalde.'],
  bufon:['No mata. Gana solo si el pueblo lo elimina votando.','Si lo matan de noche, pierde.'],
  pueblo:['No mata ni despierta. Debate y vota.','Gana cuando no quedan asesinos.']};
  return `<div class="top"><b></b><button data-a="view" data-v="${S.back||'home'}">Volver</button></div><h2>Guía de juego</h2><p class="dim">Muestra las reglas que tenés elegidas ahora.</p><div class="list guide">
-${sec('Lo básico',ul(['<b>Dios</b> no juega: conoce los roles, conduce y no da pistas.','<b>De noche</b> todos cierran los ojos y cada rol actúa cuando lo llaman.','<b>De día</b> se anuncian las muertes, se debate y se vota.',c.butcher==='solo'&&(S.g?S.g.players.some(p=>p.role==='carnicero')||S.g.pool.includes('carnicero'):true)?'<b>Gana el pueblo</b> si no quedan asesinos ni carnicero. <b>Ganan los asesinos</b> si cayó el carnicero y son tantos como el resto.':'<b>Gana el pueblo</b> si no quedan asesinos. <b>Ganan los asesinos</b> si son tantos como el resto.','<b>Se gana en equipo:</b> si tu bando gana, ganás vos también, aunque te hayan eliminado.']),1)}
-${sec('Cuándo se puede hablar',ul(['<b>De noche:</b> nadie habla. Los roles contestan solo con señas.','<b>En el debate:</b> hablan todos los que siguen con vida.','<b>Al votar:</b> silencio. Señalan todos juntos a la cuenta de tres.','<b>Los muertos:</b> no hablan, no votan y no hacen gestos. Pueden mirar.',...(c.butcher==='mute'?['<b>Con la lengua cortada:</b> no habla ese día, pero vota.']:c.butcher==='both'?['<b>Con lengua y manos cortadas:</b> no habla ni vota ese día.']:[]),'<b>Mentir:</b> vale siempre, también sobre el propio rol.','<b>Mostrar la carta:</b> nunca, ni para defenderse.']),1)}
+${sec('Lo básico',ul(['<b>Dios</b> no juega: conoce los roles, conduce y no da pistas.','<b>De noche</b> todos cierran los ojos y cada rol actúa cuando lo llaman.','<b>De día</b> se anuncian las muertes, se debate y se vota.',c.bSide==='solo'&&(S.g?S.g.players.some(p=>p.role==='carnicero')||S.g.pool.includes('carnicero'):true)?'<b>Gana el pueblo</b> si no quedan asesinos ni carnicero. <b>Ganan los asesinos</b> si cayó el carnicero y son tantos como el resto.':'<b>Gana el pueblo</b> si no quedan asesinos. <b>Ganan los asesinos</b> si son tantos como el resto.','<b>Se gana en equipo:</b> si tu bando gana, ganás vos también, aunque te hayan eliminado.']),1)}
+${sec('Cuándo se puede hablar',ul(['<b>De noche:</b> nadie habla. Los roles contestan solo con señas.','<b>En el debate:</b> hablan todos los que siguen con vida.','<b>Al votar:</b> silencio. Señalan todos juntos a la cuenta de tres.','<b>Los muertos:</b> no hablan, no votan y no hacen gestos. Pueden mirar.',...(c.bCut==='mute'?['<b>Con la lengua cortada:</b> no habla ese día, pero vota.']:c.bCut==='both'?['<b>Con lengua y manos cortadas:</b> no habla ni vota ese día.']:[]),'<b>Mentir:</b> vale siempre, también sobre el propio rol.','<b>Mostrar la carta:</b> nunca, ni para defenderse.']),1)}
 ${sec('Qué puede hacer cada rol',[...Object.keys(ROLES),...c.custom.map(x=>x.id)].map(r=>`<div class="row" style="align-items:flex-start;padding:10px 0">${card(r)}<div class="x"><h3>${esc(role(r).n)}</h3>${can[r]?ul(can[r]):`<p>${esc(role(r).d)} Juega con ${role(r).team==='mal'?'los asesinos':'el pueblo'}.</p>`}</div></div>`).join(''),1)}
-${sec('Muertes y votación',ul(['Las muertes de la noche se anuncian todas juntas al amanecer.','No se dice quién mató ni a quién salvaron.',c.reveal?'Al morir, se revela el rol.':'Al morir, no se revela el rol. Dios sigue llamando a los roles muertos para no delatarlos.','Quien muere de noche no deja últimas palabras.','Cada vivo tiene un voto y sale quien recibe más.',...(['hands','both'].includes(c.butcher)?['Con las manos cortadas no se vota ese día, pero se pueden recibir votos.']:[]),'Si hay empate, votan otra vez o no sale nadie.']))}
+${sec('Muertes y votación',ul(['Las muertes de la noche se anuncian todas juntas al amanecer.','No se dice quién mató ni a quién salvaron.',c.reveal?'Al morir, se revela el rol.':'Al morir, no se revela el rol. Dios sigue llamando a los roles muertos para no delatarlos.','Quien muere de noche no deja últimas palabras.','Cada vivo tiene un voto y sale quien recibe más.',...(['hands','both'].includes(c.bCut)?['Con las manos cortadas no se vota ese día, pero se pueden recibir votos.']:[]),'Si hay empate, votan otra vez o no sale nadie.']))}
 ${sec('Consejos para Dios',ul(['Hacé la misma pausa con todos los roles, aunque uno no actúe.','Hablá siempre hacia el mismo lado, para no delatar dónde está cada uno.','Decí el nombre del rol, nunca el de la persona.','Si alguien espía o habla de noche, avisale una vez. Si repite, queda afuera.','Si marcaste algo mal, usá Deshacer.']))}</div><p class="dim sm">Cada grupo tiene sus variantes. Si juegan distinto, acuérdenlo antes de repartir.</p>`}
 };
 const tabPlayers=()=>`<section><h3 style="margin-bottom:10px">¿Cómo reparten los roles?</h3>${seg('deal',{app:['La app sortea','Pasan el teléfono y cada uno mira su rol'],cards:['Cartas físicas','Usan un mazo real y la app te guía']})}</section><form class="row" data-f="player"><input id="pname" class="x" placeholder="Nombre" aria-label="Nombre del jugador" maxlength="24" autocomplete="off" enterkeyhint="done"><button>Agregar</button></form>
@@ -361,16 +371,17 @@ const tabRules=()=>{const c=counts();return `<section><h3 style="margin-bottom:1
 <section><h3>Estilo de la guía</h3><p class="dim sm" style="margin-bottom:10px">Lo podés cambiar en plena partida.</p>${seg('tone',tones())}<p class="say" style="font-size:23px;margin-top:16px">“${esc(TONES[S.cfg.tone].sleep[0])}”</p></section>
 ${S.cfg.deal==='cards'?`<section><h3 style="margin-bottom:10px">Mazo</h3>${seg('deck',{fr:['Francés','Picas, corazones, tréboles y diamantes'],es:['Español','Espadas, bastos, oros y copas']})}</section><section><h3 style="margin-bottom:10px">Cómo sabés quién es quién</h3>${seg('ident',{night:['En la primera noche','Marcás a cada uno cuando abre los ojos'],look:['Antes de empezar','Mirás todas las cartas y las anotás']})}</section>`:''}
 ${c.prostituta?`<section><h3 style="margin-bottom:10px">Qué hace la prostituta</h3>${seg('prost',PROST)}</section>`:''}
-${c.carnicero?`<section><h3 style="margin-bottom:10px">Qué hace el carnicero</h3>${seg('butcher',BUTCH)}</section>`:''}
+${c.carnicero?`<section><h3 style="margin-bottom:10px">Qué hace el carnicero</h3><p class="dim sm">Cuándo mata</p>${seg('bKill',KILL)}<p class="dim sm" style="margin-top:12px">Qué corta cada noche</p>${seg('bCut',CUT)}<p class="dim sm" style="margin-top:12px">Con quién juega</p>${seg('bSide',SIDE)}<p style="margin-top:12px">${butcherText(S.cfg)}</p></section>`:''}
 <section><h3 style="margin-bottom:10px">Tiempo de debate</h3>${seg('secs',{60:['1 minuto'],120:['2 minutos'],180:['3 minutos'],300:['5 minutos']})}</section>
 <section>${sw('reveal','Revelar el rol de quien muere')}${sw('medRepeat','El médico puede salvar a la misma persona dos noches seguidas')}</section>`};
 const top=(t,x='')=>`<div class="top"><b>${t}</b>${x}<button data-a="undo" ${undo.length?'':'disabled'}>Deshacer</button><button data-a="sheet" data-v="players">Jugadores</button><button data-a="sheet" data-v="menu" aria-label="Más opciones">•••</button></div>`;
 const sleepL=()=>(S.g.round===1?T().intro+'\n\n':'')+vary('sleep',T().sleep);
-const spent=id=>id==='carnicero'&&S.g.cfg.butcher==='once'&&S.g.used;
 const picked=id=>{const k=S.g.picks[id];return !!k&&(!k.length||k.length===(id==='cupido'?2:1))};
 /* Respuesta para el policía: [palabra grande, explicación] */
 const verdict=id=>{const k=S.g.picks[id];if(id!=='policia'||!k?.length||!holders(id).some(p=>p.alive))return null;const p=P(k[0]);return blocked(id)?['Sin respuesta','Está anulada: encogete de hombros, sin responder.']:team(p)==='mal'?['Sí',`Asentí con la cabeza: ${p.name} es asesino.`]:['No',`Negá con la cabeza: ${p.name} no es asesino.`]};
 const whoBtns=w=>S.g.players.filter(p=>!p.role).map(p=>`<button data-a="who" data-v="${p.id}" aria-pressed="${w.includes(p.id)}" class="${w.includes(p.id)?'on':''}">${esc(p.name)}</button>`).join('');
+const actBtns=id=>id==='carnicero'&&canChoose()?`<div class="opts" role="group" aria-label="Qué hace el carnicero">${[['cut','Corta'],['kill','Mata']].map(([v,t])=>`<button data-a="act" data-v="${v}" aria-pressed="${butcherAct()===v}" class="${butcherAct()===v?'on':''}">${t}</button>`).join('')}</div>`:'';
+const usedNote=id=>id==='carnicero'&&S.g.cfg.bCut!=='none'&&S.g.cfg.bKill==='once'&&S.g.used?'Ya usó su golpe: esta noche solo puede cortar.':'';
 const pickBtns=id=>{const k=S.g.picks[id];return targets(id).map(p=>`<button data-a="pick" data-v="${p.id}" aria-pressed="${!!k?.includes(p.id)}" class="${k?.includes(p.id)?'on':''}">${esc(p.name)}</button>`).join('')+`<button class="all ${k&&!k.length?'on':''}" data-a="pick" data-v="">A nadie</button>`};
 const dawnL=()=>{const g=S.g,d=g.deaths,c=cutVictim();return (d.length?pl(vary('dawn',T().dawn),d.length).replace('{N}',names(d))+was(d):vary('dawn0',T().dawn0))+(c?`\n${c.name} ${cutText(c.id)}.`:'')+ghostL(d)};
 const outL=()=>{const d=S.g.deaths;return d.length?vary('out',T().out).replace('{N}',P(d[0]).name)+(d.length>1?`\n${names(d.slice(1))} muere de amor.`:'')+was(d)+ghostL(d):vary('tie',T().tie)};
@@ -394,7 +405,7 @@ night(g){const id=g.steps[g.step],head=top(`Noche ${g.round}`)+`<div class="bar"
  const h=holders(id),liv=h.filter(p=>p.alive),r=role(id),nm=h.length>1?(r.p||r.n):r.n,k=g.picks[id],idle=!liv.length||spent(id),done=idle||picked(id),bl=blocked(id),v=verdict(id);
  return `${head}${say(idle?wakeL(id)+'\n'+askL(id)+'\n\n'+closeL(id):done?closeL(id):(g.just===id?'':wakeL(id)+'\n')+askL(id))}<div class="priv"><h3>Solo para vos: ${esc(nm)}, ${esc(join(h.map(p=>p.name)))}</h3>
 ${!liv.length?`<p>Ya no está con vida. Decí la frase igual, con una pausa en el medio, así nadie lo deduce.</p>`:spent(id)?'<p>Ya usó su único golpe. Decí la frase igual, con una pausa en el medio.</p>':`${bl?'<p>La prostituta visitó a esta persona: su acción no tiene efecto esta noche.</p>':''}${ROLES[id]?'':`<p>${esc(r.d)}</p>`}${id==='medico'&&!g.cfg.medRepeat&&g.lastSave&&P(g.lastSave).alive?`<p class="dim">No puede repetir a ${esc(P(g.lastSave).name)}.</p>`:''}
-<div class="tg">${pickBtns(id)}</div>${v?`<p class="verdict" role="status">${esc(v[1])}</p>`:''}`}</div>
+${usedNote(id)?`<p>${usedNote(id)}</p>`:''}${actBtns(id)}<div class="tg">${pickBtns(id)}</div>${v?`<p class="verdict" role="status">${esc(v[1])}</p>`:''}`}</div>
 <div class="foot"><button class="go" data-a="next" ${done?'':'disabled'}>${done?next:id==='cupido'?'Elegí dos personas':'Marcá a quién eligió'}</button></div>`},
 dawn(g){const d=g.deaths;
  return `${top(`Amanecer ${g.round}`)}${say(dawnL())}<div class="priv"><h3>Solo para vos</h3><p>${esc([...g.saved.map(i=>`A ${P(i).name} lo quisieron matar, pero se salvó.`),...d.map(i=>`${P(i).name} era ${role(P(i).role).n} y ${P(i).how}.`)].join(' ')||'Nadie recibió un ataque con efecto.')}</p></div><div class="foot"><button class="go" data-a="adv" data-v="day">${g.pending.length?'Turno del vengador':'Seguir'}</button></div>`},
@@ -421,7 +432,7 @@ night(g){const id=g.steps[g.step],pr=g.step>1&&g.just!==id?closeL(g.steps[g.step
  const v=verdict(id);if(v)return bare(tap('next','',`<span class="huge">${v[0]}</span>`,v[0]==='Sin respuesta'?'Encogete de hombros y tocá para seguir':`${v[0]==='Sí'?'Asentí':'Negá'} con la cabeza y tocá para seguir`));
  const t=pr+(g.just===id?'':wakeL(id)+'\n')+askL(id);
  if(!holders(id).some(p=>p.alive)||spent(id))return bare(tap('next','',phrase(t),'Nadie responde. Hacé una pausa y tocá'));
- return bare(`<div class="mid">${phrase(t)}</div>`,`${id==='cupido'?'<p class="hint">Tocá a los dos</p>':''}<div class="tg big">${pickBtns(id)}</div>`)},
+ return bare(`<div class="mid">${phrase(t)}</div>`,`${id==='cupido'?'<p class="hint">Tocá a los dos</p>':''}${usedNote(id)?`<p class="hint">${usedNote(id)}</p>`:''}${actBtns(id)}<div class="tg big">${pickBtns(id)}</div>`)},
 dawn(g){return bare(tap('adv','day',phrase((g.steps.length>1?closeL(g.steps.at(-1),g.steps.length-1)+'\n\n':'')+dawnL()),g.pending.length?'Tocá: habla el vengador':'Tocá para abrir el debate'))},
 avenge(g){return bare(`<div class="mid">${phrase(vary('avenge',T().avenge).replace('{N}',P(g.pending[0]).name))}</div>`,`<div class="tg big">${alive().map(x=>`<button data-a="avenge" data-v="${x.id}">${esc(x.name)}</button>`).join('')}<button class="all" data-a="avenge" data-v="">A nadie</button></div>`)},
 day(g){const c=g.clock,l=left(),v=cutVictim();return bare(`<div class="mid">${phrase(vary('day',T().day))}${v?`<p>${esc(v.name)} ${cutText(v.id)}.</p>`:''}<button class="clk" data-a="clock"><span id="clock" role="timer">${mmss(l)}</span><small>${c.end&&l?'Tocá para pausar':'Tocá para seguir'}</small></button></div>`,`<button class="go" data-a="phase" data-v="vote">A votar</button>`)},
@@ -470,6 +481,7 @@ const A={
  who(v){const g=S.g,n=g.pool.filter(x=>x===g.steps[g.step]).length,w=g.who||[];g.who=w.includes(v)?w.filter(x=>x!==v):[...w,v].slice(-n);if(imm()&&g.who.length===n)return A.whook()},
  whook(){const g=S.g,r=g.steps[g.step],w=g.who;g.who=[];mark();w.forEach(i=>P(i).role=r);g.unk=g.unk.filter(x=>x!==r);if(imm()&&silent(r))stepOn();else g.just=r;return 0},
  pick(v){const g=S.g,r=g.steps[g.step];mark();if(!v)g.picks[r]=[];else if(r==='cupido'){const k=g.picks[r]||[];g.picks[r]=k.includes(v)?k.filter(x=>x!==v):[...k,v].slice(-2);if(!g.picks[r].length)delete g.picks[r]}else g.picks[r]=[v];if(imm()&&picked(r)&&!verdict(r)){stepOn();return 0}},
+ act(v){S.g.act=v},
  next(){mark();stepOn();return 0},
  adv(v){mark();advance(v);return 0},
  avenge(v){const g=S.g;mark();g.pending.shift();if(v)die(P(v),'cayó por la venganza');advance(g.next);return 0},
