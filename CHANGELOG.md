@@ -1,5 +1,11 @@
 # Cambios
 
+## 1.7.0 (2027-01-02): Apariencia
+
+- Tres tonos: Vino, Abismo y Medianoche, cada uno con su noche y su día.
+- Tres estilos de botones y paneles: Suave, Filo y Niebla.
+- Se combinan libremente y se cambian también en plena partida.
+
 ## 1.6.0 (2027-01-02): Grupos, prostituta y versiones
 
 - La prostituta puede frenar a todos los asesinos al visitar a cualquiera de ellos.

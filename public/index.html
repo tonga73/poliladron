@@ -11,57 +11,81 @@
 @font-face{font-family:Figtree;font-weight:600;font-display:swap;src:url(fonts/figtree-latin-600-normal.woff2) format('woff2')}
 @font-face{font-family:Figtree;font-weight:800;font-display:swap;src:url(fonts/figtree-latin-800-normal.woff2) format('woff2')}
 @font-face{font-family:Gloock;font-display:swap;src:url(fonts/gloock-latin-400-normal.woff2) format('woff2')}
-:root{color-scheme:dark;--bg:#2b0b1d;--panel:#3f152b;--ink:#fdeee6;--dim:#dcb6bb;--ac:#ff5a60;--on:#2b0b1d;--line:#75364f}
-:root[data-ph=dark]{--bg:#0d0308;--panel:#1c0a13;--ink:#e2a49f;--dim:#a8736f;--ac:#b23c44;--on:#fff;--line:#4a2230}
-:root[data-ph=day]{color-scheme:light;--bg:#ffcfb3;--panel:#fff0e5;--ink:#2b0b1d;--dim:#6a3444;--ac:#b9152d;--on:#fff;--line:#dd9a80}
+/* Tonos: noche, noche inmersiva y día */
+:root,[data-color=vino]{color-scheme:dark;--bg:#2b0b1d;--panel:#3f152b;--ink:#fdeee6;--dim:#dcb6bb;--ac:#ff5a60;--on:#2b0b1d;--line:#75364f;--s1:#5c1236;--s2:#c23a4c;--s3:#8d2446;--s4:#5a1435;--m1:#fff5e6;--m2:#ffc4a0;--win:#ffd9a8}
+[data-color=vino][data-ph=dark]{--bg:#0d0308;--panel:#1c0a13;--ink:#e2a49f;--dim:#a8736f;--ac:#b23c44;--on:#fff;--line:#4a2230}
+[data-color=vino][data-ph=day]{color-scheme:light;--bg:#ffcfb3;--panel:#fff0e5;--ink:#2b0b1d;--dim:#6a3444;--ac:#b9152d;--on:#fff;--line:#dd9a80}
+[data-color=abismo]{color-scheme:dark;--bg:#06262b;--panel:#0f3b41;--ink:#e9f6f1;--dim:#a3cbc6;--ac:#ff8d66;--on:#06262b;--line:#2f686d;--s1:#0a3d47;--s2:#2f9a93;--s3:#18646a;--s4:#0c414a;--m1:#f6fff9;--m2:#a9e0cf;--win:#ffc79a}
+[data-color=abismo][data-ph=dark]{--bg:#020b0d;--panel:#07191c;--ink:#93c9c1;--dim:#64958f;--ac:#a1492c;--on:#fff;--line:#18393d}
+[data-color=abismo][data-ph=day]{color-scheme:light;--bg:#bfe3da;--panel:#eaf7f2;--ink:#06262b;--dim:#25545a;--ac:#a5360f;--on:#fff;--line:#7bb3a9}
+[data-color=medianoche]{color-scheme:dark;--bg:#181333;--panel:#2a2350;--ink:#f2eefd;--dim:#beb4e0;--ac:#ffd3a1;--on:#181333;--line:#564c8c;--s1:#2a1f5e;--s2:#8a6fd0;--s3:#4d3d92;--s4:#2e2462;--m1:#fffaf0;--m2:#d9cbff;--win:#ffd3a1}
+[data-color=medianoche][data-ph=dark]{--bg:#06040f;--panel:#120e26;--ink:#b6abe0;--dim:#8279ab;--ac:#7a5b3a;--on:#fff;--line:#2c2553}
+[data-color=medianoche][data-ph=day]{color-scheme:light;--bg:#d6cdf5;--panel:#f3effd;--ink:#181333;--dim:#494076;--ac:#5b2aa8;--on:#fff;--line:#a598d6}
+/* Estilos: forma de botones, paneles y títulos */
+:root,[data-ui=suave]{--r:12px;--rp:16px;--btn:var(--panel);--bd:transparent;--sheet:20px;--hf:Gloock,Georgia,serif;--hw:400}
+[data-ui=filo]{--r:2px;--rp:2px;--btn:transparent;--bd:var(--line);--sheet:0px;--hf:Figtree,system-ui,sans-serif;--hw:800}
+[data-ui=niebla]{--r:28px;--rp:26px;--btn:color-mix(in srgb,var(--ink) 9%,transparent);--bd:color-mix(in srgb,var(--ink) 16%,transparent);--sheet:32px;--hf:Gloock,Georgia,serif;--hw:400}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;min-height:100%}
 body{background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;transition:background .6s;overflow-x:clip;-webkit-tap-highlight-color:transparent}
-h1,h2,h3,p{margin:0}h1,h2,.say{font-family:Gloock,Georgia,serif;font-weight:400;line-height:1.1}
+h1,h2,h3,p{margin:0}h1,h2,.say{font-family:var(--hf);font-weight:var(--hw);line-height:1.1}
 h2{font-size:32px}h3{font-size:17px;font-weight:800}
 #app{max-width:640px;margin:auto;min-height:100dvh;display:flex;flex-direction:column;gap:18px;padding:max(14px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left))}
 button,input,select,textarea{font:inherit;color:inherit}
-button{cursor:pointer;min-height:44px;border:0;border-radius:12px;background:var(--panel);padding:10px 16px;font-weight:600}
+button{cursor:pointer;min-height:44px;border:1.5px solid var(--bd);border-radius:var(--r);background:var(--btn);padding:10px 16px;font-weight:600}
 button:disabled{opacity:.45;cursor:default}
 :focus-visible{outline:3px solid var(--ink);outline-offset:2px}
-.go{background:var(--ac);color:var(--on);font-weight:800;font-size:18px;min-height:56px;width:100%}
-.txt{background:none;text-decoration:underline;text-underline-offset:4px}
-input,select,textarea{width:100%;min-height:48px;background:var(--panel);border:1.5px solid var(--line);border-radius:12px;padding:10px 14px;font-size:16px}
+.go{border-color:var(--ac);background:var(--ac);color:var(--on);font-weight:800;font-size:18px;min-height:56px;width:100%}
+.txt{background:none;border:0;text-decoration:underline;text-underline-offset:4px}
+input,select,textarea{width:100%;min-height:48px;background:var(--panel);border:1.5px solid var(--line);border-radius:min(var(--r),22px);padding:10px 14px;font-size:16px}
 .row{display:flex;gap:10px;align-items:center}.row>.x{flex:1}.wrap{flex-wrap:wrap}
 .dim{color:var(--dim)}.sm{font-size:14px}
-.foot{margin-top:auto;display:grid;gap:8px;position:sticky;bottom:0;background:var(--bg);padding:12px 0 max(4px,env(safe-area-inset-bottom));transition:background .6s}
+.three .row button{padding-inline:6px}.foot{margin-top:auto;display:grid;gap:8px;position:sticky;bottom:0;background:var(--bg);padding:12px 0 max(4px,env(safe-area-inset-bottom));transition:background .6s}
 .list{display:grid}.list>*{border-top:1px solid var(--line);padding:12px 0}.list>*:last-child{border-bottom:1px solid var(--line)}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .hero{margin:calc(-1*max(14px,env(safe-area-inset-top))) calc(50% - 50vw) 0}.hero svg{display:block;width:100%;height:min(46vh,420px)}
 .home h1{font-size:clamp(44px,14vw,68px)}
-.step{gap:6px}.step button{flex:1;padding:8px 4px;font-size:14px;background:none;border-bottom:3px solid var(--line);border-radius:0;color:var(--dim)}.step [aria-current]{border-color:var(--ac);color:var(--ink)}
-.pill{display:inline-flex;gap:8px;align-items:center;border:2px solid transparent}.pill span{color:var(--dim);font-weight:400}.pill.on{border-color:var(--ac);background:none}
+.step{gap:6px}.step button{flex:1;padding:8px 4px;font-size:14px;background:none;border:0;border-bottom:3px solid var(--line);border-radius:0;color:var(--dim)}.step [aria-current]{border-color:var(--ac);color:var(--ink)}
+.pill{display:inline-flex;gap:8px;align-items:center;border:2px solid var(--bd)}.pill span{color:var(--dim);font-weight:400}.pill.on{border-color:var(--ac);background:none}
 .chip{display:inline-flex;align-items:center;gap:6px;background:var(--panel);border-radius:12px;padding-left:14px;font-weight:600}.chip button{padding:0;width:44px;background:none}
 .card{flex:none;width:44px;height:60px;border-radius:7px;background:#fff8f0;color:#2b0b1d;display:grid;place-content:center;text-align:center;font:22px/1 Gloock,Georgia,serif;box-shadow:0 2px 0 #0003}.card.r{color:#c4162f}.card span{font-size:18px}.card.es{width:54px}.card.es span{font:600 13px/1.2 Figtree,sans-serif}
 .deck{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:16px 8px}.deck>div{display:grid;justify-items:center;gap:6px;text-align:center;font-weight:600;overflow-wrap:anywhere}
 .num{display:flex;align-items:center;gap:2px}.num b{width:26px;text-align:center;font-size:18px}.num button{width:44px;padding:0;font-size:22px}
 .opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.opts button{text-align:left;border:2px solid transparent;line-height:1.3}.opts .on{border-color:var(--ac);background:none}.opts small{display:block;font-weight:400;color:var(--dim);font-size:14px}
+.opts button{text-align:left;border:2px solid var(--bd);border-radius:min(var(--r),22px);line-height:1.3}.opts .on{border-color:var(--ac);background:none}.opts small{display:block;font-weight:400;color:var(--dim);font-size:14px}
 .top{display:flex;align-items:center;gap:4px}.top b{flex:1;font-size:17px}.top button{padding:8px 11px;font-size:14px;min-width:44px;display:grid;place-items:center}
 .bar{height:4px;background:var(--line);border-radius:2px;margin-top:-10px}.bar i{display:block;height:100%;background:var(--ac);border-radius:2px;transition:width .3s}
 .say{font-size:clamp(25px,7vw,34px);line-height:1.22;white-space:pre-line;animation:in .4s}@keyframes in{from{opacity:0;transform:translateY(8px)}}
-.priv{background:var(--panel);border-radius:16px;padding:16px;display:grid;gap:12px}
+.priv{background:var(--panel);border-radius:var(--rp);padding:16px;display:grid;gap:12px}
 .priv>button{background:var(--bg)}
 .tg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.tg button{background:var(--bg);border:2px solid var(--line);min-height:52px;overflow-wrap:anywhere;line-height:1.2}.tg .on{background:var(--ac);border-color:var(--ac);color:var(--on)}.tg .all{grid-column:1/-1}
-.verdict{font-size:20px;font-weight:800;border-radius:12px;padding:14px;background:var(--ink);color:var(--bg)}
-#clock{font:clamp(76px,25vw,120px)/1 Gloock,Georgia,serif;text-align:center;font-variant-numeric:tabular-nums}
-.quiet button{background:none;color:var(--dim)}
-.tap{flex:1;display:flex;flex-direction:column;justify-content:center;gap:28px;background:none;text-align:left;padding:0;font-weight:400;border-radius:16px}.tap small,.hint,.clk small{font:400 15px/1.4 Figtree,sans-serif;color:var(--dim)}
-.mid{flex:1;display:grid;align-content:center;gap:18px}.tap .say,.mid .say{font-size:clamp(28px,8.4vw,42px)}.huge{font:clamp(64px,24vw,130px)/1 Gloock,Georgia,serif}
-.big button{min-height:60px;font-size:18px}.clk{background:none;display:grid;gap:8px;justify-items:center}
+.verdict{font-size:20px;font-weight:800;border-radius:min(var(--r),20px);padding:14px;background:var(--ink);color:var(--bg)}
+#clock{font:var(--hw) clamp(76px,25vw,120px)/1 var(--hf);text-align:center;font-variant-numeric:tabular-nums}
+.quiet button{background:none;border:0;color:var(--dim)}
+.tap{border:0;flex:1;display:flex;flex-direction:column;justify-content:center;gap:28px;background:none;text-align:left;padding:0;font-weight:400;border-radius:16px}.tap small,.hint,.clk small{font:400 15px/1.4 Figtree,sans-serif;color:var(--dim)}
+.mid{flex:1;display:grid;align-content:center;gap:18px}.tap .say,.mid .say{font-size:clamp(28px,8.4vw,42px)}.huge{font:var(--hw) clamp(64px,24vw,130px)/1 var(--hf)}
+.big button{min-height:60px;font-size:18px}.clk{border:0;background:none;display:grid;gap:8px;justify-items:center}
 .dead{opacity:.6}.dead h3{text-decoration:line-through}
 .flip{aspect-ratio:5/7;width:min(260px,72vw);margin:auto;border-radius:20px;display:grid;place-content:center;justify-items:center;gap:10px;text-align:center;padding:20px;background:var(--ac);color:var(--on);font-size:18px;user-select:none;-webkit-user-select:none;touch-action:none}
 .flip.up{background:#fff8f0;color:#2b0b1d}.flip .say{font-size:34px}.flip p{font-weight:400;font-size:16px}
-dialog{overscroll-behavior:contain;border:0;padding:0;margin:auto auto 0;width:min(640px,100%);max-width:100%;max-height:88dvh;background:var(--bg);color:var(--ink);border-radius:20px 20px 0 0}dialog::backdrop{background:#12030bb8}
+dialog{overscroll-behavior:contain;border:0;padding:0;margin:auto auto 0;width:min(640px,100%);max-width:100%;max-height:88dvh;background:var(--bg);color:var(--ink);border-radius:var(--sheet) var(--sheet) 0 0}dialog::backdrop{background:#12030bb8}
 .sheet{padding:20px 18px max(24px,env(safe-area-inset-bottom));display:grid;gap:16px}
-@media(min-width:700px){dialog{margin:auto;border-radius:20px}}
+@media(min-width:700px){dialog{margin:auto;border-radius:var(--sheet)}}
 label.sw{display:flex;gap:12px;align-items:center;min-height:48px;cursor:pointer}label.sw span{flex:1}label.sw input{width:26px;height:26px;min-height:0;accent-color:var(--ac)}
 ul{margin:0;padding-left:20px}li{padding:3px 0}.guide summary{gap:8px}.guide summary::before{content:'+';font-size:22px;width:16px}.guide [open]>summary::before{content:'−'}
+.flip{border:0}
+[data-ui=filo] .go{clip-path:polygon(0 0,calc(100% - 16px) 0,100% 16px,100% 100%,16px 100%,0 calc(100% - 16px))}
+[data-ui=filo] .go:focus-visible{outline-offset:-6px;outline-color:var(--on)}
+[data-ui=filo] .priv{background:none;border:1.5px solid var(--line)}[data-ui=filo] .priv>button{background:none}
+[data-ui=filo] .opts .on,[data-ui=filo] .pill.on{background:color-mix(in srgb,var(--ac) 16%,transparent)}
+[data-ui=filo] h1,[data-ui=filo] h2{letter-spacing:-.02em}[data-ui=filo] .say{letter-spacing:-.01em}[data-ui=filo] .home h1{font-size:clamp(40px,13vw,64px)}[data-ui=filo] .flip{border-radius:4px}
+[data-ui=niebla]:not([data-ph=dark]) body{background:radial-gradient(120% 48vh at 50% -6vh,color-mix(in srgb,var(--s2) 34%,var(--bg)),var(--bg)) no-repeat var(--bg)}
+[data-ui=niebla] .go{box-shadow:0 6px 24px color-mix(in srgb,var(--ac) 32%,transparent)}
+[data-ui=niebla] .priv{background:color-mix(in srgb,var(--ink) 7%,transparent);border:1px solid var(--bd)}[data-ui=niebla] .priv>button,[data-ui=niebla] .tg button:not(.on){background:var(--btn);border-color:var(--bd)}
+[data-ui=niebla] .opts .on,[data-ui=niebla] .pill.on{border-color:var(--ac);background:color-mix(in srgb,var(--ac) 14%,transparent)}
+.look{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.look>button{padding:0;overflow:hidden;background:var(--bg);color:var(--ink);border:2px solid var(--line);border-radius:14px;display:grid;font-size:14px}.look>.on{border-color:var(--ac)}.look b{padding:9px 4px;font-size:14px}
+.sw3{display:grid;height:74px;place-items:center;background:linear-gradient(var(--s1),var(--s2))}.sw3 i{width:38px;height:38px;border-radius:50%;background:var(--m2)}.sw3 u{width:100%;height:16px;background:var(--bg);align-self:end}.sw3{grid-template-rows:1fr 16px}
+.sh3{height:74px;display:grid;gap:7px;padding:12px;align-content:center}.sh3 i,.sh3 u{height:20px;border-radius:min(var(--r),20px);background:var(--btn);border:1.5px solid var(--bd)}.sh3 u{background:var(--ac);border-color:var(--ac)}[data-ui=filo] .sh3 u{clip-path:polygon(0 0,calc(100% - 7px) 0,100% 7px,100% 100%,7px 100%,0 calc(100% - 7px))}
 details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}
 </style>
 </head>
@@ -214,6 +238,7 @@ const WIN={pueblo:['Ganó el pueblo','No queda ningún asesino.'],mal:['Ganaron 
 /* ================= Versiones =================
    La más nueva arriba. Después de editar: npm run changelog */
 const CHANGES=[
+ {v:'1.7.0',d:'2027-01-02',t:'Apariencia',c:['Tres tonos: Vino, Abismo y Medianoche, cada uno con su noche y su día.','Tres estilos de botones y paneles: Suave, Filo y Niebla.','Se combinan libremente y se cambian también en plena partida.']},
  {v:'1.6.0',d:'2027-01-02',t:'Grupos, prostituta y versiones',c:['La prostituta puede frenar a todos los asesinos al visitar a cualquiera de ellos.','Grupos de jugadores: se guardan, se eligen con un toque y se actualizan.','Agregar, elegir y borrar jugadores de a uno o en lote, con opción de deshacer.','Arreglo: terminar la partida en la primera noche con cartas españolas congelaba la app.','Salir y terminar la partida es más directo, desde el menú o el inicio.','Registro de versiones y cambios dentro de la app.','Aviso en el inicio cuando hay una versión nueva, con botón para actualizar.']},
  {v:'1.5.0',d:'2027-01-02',t:'Consultar reglas',c:['Botón ? en toda la partida: qué hace cada rol, quién gana y qué pasa en los casos dudosos.','Las respuestas se adaptan a los roles y reglas elegidos.']},
  {v:'1.4.0',d:'2027-01-02',t:'Carnicero a medida',c:['Se combina cuándo mata, qué corta y con quién juega.','Si puede cortar y matar, elige una sola cosa por noche.']},
@@ -228,10 +253,11 @@ const VERSION=CHANGES[0].v;
 const KEY='poliladron-v1',$=i=>document.getElementById(i),app=$('app'),dlg=$('dlg');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
 const uid=()=>Math.random().toString(36).slice(2,9);
-const fresh=()=>({seen:VERSION,view:'home',tab:0,roster:[],sel:[],groups:[],group:null,hist:[],g:null,
+const COLORS={vino:'Vino',abismo:'Abismo',medianoche:'Medianoche'},UIS={suave:'Suave',filo:'Filo',niebla:'Niebla'};
+const fresh=()=>({look:{color:'vino',ui:'suave'},seen:VERSION,view:'home',tab:0,roster:[],sel:[],groups:[],group:null,hist:[],g:null,
  cfg:{tone:'detallado',mode:'guided',voice:false,amb:true,secs:180,reveal:true,medRepeat:false,bKill:'once',bCut:'none',bSide:'pueblo',prost:'block',deal:'app',deck:'fr',ident:'night',counts:null,custom:[]}});
 let S=fresh(),undo=[],sheet=null,peek=false,showAdd=false;
-const normal=s=>{if(!s?.cfg)return null;const d=fresh().cfg;s.cfg={...d,...migrate(s.cfg)};if(s.g)s.g.cfg={...d,...migrate(s.g.cfg)};s.groups??=[];return s};
+const normal=s=>{if(!s?.cfg)return null;const d=fresh().cfg;s.cfg={...d,...migrate(s.cfg)};if(s.g)s.g.cfg={...d,...migrate(s.g.cfg)};s.groups??=[];s.look={color:COLORS[s.look?.color]?s.look.color:'vino',ui:UIS[s.look?.ui]?s.look.ui:'suave'};return s};
 const load=()=>{try{return normal(JSON.parse(localStorage.getItem(KEY)))}catch{}};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
 const cfg=()=>S.g?.cfg||S.cfg;
@@ -329,14 +355,14 @@ const mmss=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
 const targets=r=>{const g=S.g;return alive().filter(p=>r==='asesino'?team(p)!=='mal':r==='medico'?(g.cfg.medRepeat||p.id!==g.lastSave):r==='cupido'?true:p.role!==r)};
 
 /* ================= Pantallas ================= */
-const scene=`<svg viewBox="0 0 800 420" preserveAspectRatio="xMidYMax slice" role="img" aria-label="Pueblo de noche bajo una luna que duerme"><defs><linearGradient id="k" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#5c1236"/><stop offset="1" stop-color="#c23a4c"/></linearGradient><radialGradient id="m" cx=".38" cy=".34" r=".75"><stop stop-color="#fff5e6"/><stop offset="1" stop-color="#ffc4a0"/></radialGradient></defs>
-<path fill="url(#k)" d="M0 0h800v420H0z"/><circle cx="400" cy="178" r="150" fill="#ffb59a" opacity=".16"/><circle cx="400" cy="178" r="116" fill="url(#m)"/><circle cx="455" cy="112" r="15" fill="#f5ad8c" opacity=".55"/><circle cx="330" cy="235" r="11" fill="#f5ad8c" opacity=".55"/>
-<g fill="none" stroke="#5c1236" stroke-width="6" stroke-linecap="round"><path d="M332 172q24 22 48 0M420 172q24 22 48 0M338 184l-7 9M356 190v11M374 184l7 9M426 184l-7 9M444 190v11M462 184l7 9M382 226q18 12 36 0"/></g>
-<path fill="#8d2446" d="M0 316q110-60 230-22t230-16 340 12v130H0z"/>
-<g fill="#5a1435"><path d="M30 420V322l45-38 45 38v98zM150 420v-76l38-30 38 30v76zM560 420v-90l42-34 42 34v90zM672 420V318l48-40 48 40v102z"/><path d="M258 420V300h20v-62l24-44 24 44v62h20v120z"/></g>
-<path fill="#2b0b1d" d="M0 380l70-34 60 34v-24l54-40 54 40v26l60-20 60 26 70-30 60 24v-50l50-42 50 42v44l70-26 60 28 82-32v74H0z"/>
-<g fill="#ffd9a8"><path d="M294 262h16v24h-16zM62 330h24v26H62zM590 344h22v24h-22zM170 366h26v24h-26zM474 372h26v24h-26z"/></g>
-<path fill="#2b0b1d" d="M707 322h26v30h-26z"/><g fill="#ff5a60"><circle cx="714" cy="336" r="3"/><circle cx="726" cy="336" r="3"/></g></svg>`;
+const scene=`<svg viewBox="0 0 800 420" preserveAspectRatio="xMidYMax slice" role="img" aria-label="Pueblo de noche bajo una luna que duerme"><defs><linearGradient id="k" x1="0" y1="0" x2="0" y2="1"><stop style="stop-color:var(--s1)"/><stop offset="1" style="stop-color:var(--s2)"/></linearGradient><radialGradient id="m" cx=".38" cy=".34" r=".75"><stop style="stop-color:var(--m1)"/><stop offset="1" style="stop-color:var(--m2)"/></radialGradient></defs>
+<path fill="url(#k)" d="M0 0h800v420H0z"/><circle cx="400" cy="178" r="150" fill="var(--m2)" opacity=".16"/><circle cx="400" cy="178" r="116" fill="url(#m)"/><circle cx="455" cy="112" r="15" fill="var(--s2)" opacity=".28"/><circle cx="330" cy="235" r="11" fill="var(--s2)" opacity=".28"/>
+<g fill="none" stroke="var(--s1)" stroke-width="6" stroke-linecap="round"><path d="M332 172q24 22 48 0M420 172q24 22 48 0M338 184l-7 9M356 190v11M374 184l7 9M426 184l-7 9M444 190v11M462 184l7 9M382 226q18 12 36 0"/></g>
+<path fill="var(--s3)" d="M0 316q110-60 230-22t230-16 340 12v130H0z"/>
+<g fill="var(--s4)"><path d="M30 420V322l45-38 45 38v98zM150 420v-76l38-30 38 30v76zM560 420v-90l42-34 42 34v90zM672 420V318l48-40 48 40v102z"/><path d="M258 420V300h20v-62l24-44 24 44v62h20v120z"/></g>
+<path fill="var(--bg)" d="M0 380l70-34 60 34v-24l54-40 54 40v26l60-20 60 26 70-30 60 24v-50l50-42 50 42v44l70-26 60 28 82-32v74H0z"/>
+<g fill="var(--win)"><path d="M294 262h16v24h-16zM62 330h24v26H62zM590 344h22v24h-22zM170 366h26v24h-26zM474 372h26v24h-26z"/></g>
+<path fill="var(--bg)" d="M707 322h26v30h-26z"/><g fill="var(--ac)"><circle cx="714" cy="336" r="3"/><circle cx="726" cy="336" r="3"/></g></svg>`;
 /* ================= Instalación y uso sin conexión ================= */
 const hosted=/^http/.test(location.protocol)&&!/claude/.test(location.hostname),installed=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Mac/.test(navigator.platform)&&navigator.maxTouchPoints>1);
@@ -380,8 +406,8 @@ const doubts=c=>{const on=(...x)=>x.every(y=>inPlay().includes(y)),blk=c.prost!=
 const doubtsHTML=c=>doubts(c).map(([,q,a])=>`<details><summary>${q}</summary><p style="padding-bottom:10px">${a}</p></details>`).join('');
 const V={
 home(){const g=S.g,on=g&&g.phase!=='end';return `<div class="hero">${scene}</div><div class="home"><h1>Poliladron</h1><p class="dim">El pueblo duerme. Vos hacés de Dios.</p></div>
-<div class="foot">${on?`<button class="go" data-a="view" data-v="game">Seguir la partida${g.round?`, ronda ${g.round}`:''}</button><div class="row"><button class="x" data-a="new">Nueva partida</button><button class="x" data-a="sheet" data-v="stop">Terminar</button></div>`:`<button class="go" data-a="new">Nueva partida</button>`}
-<div class="row"><button class="x" data-a="view" data-v="hist">Historial</button><button class="x" data-a="view" data-v="help">Guía de juego</button></div>${newer?'<button data-a="reload">Hay una versión nueva: actualizar</button>':''}${hosted&&!installed()?'<button data-a="install">Instalar en el celu</button>':''}${offline?'<p class="dim sm" role="status" style="text-align:center">Lista para jugar sin conexión</p>':''}<button class="txt sm" data-a="view" data-v="log">${S.seen===VERSION?`Versión ${VERSION}`:`Novedades de la versión ${VERSION}`}</button></div>`},
+<div class="foot three">${on?`<button class="go" data-a="view" data-v="game">Seguir la partida${g.round?`, ronda ${g.round}`:''}</button><div class="row"><button class="x" data-a="new">Nueva partida</button><button class="x" data-a="sheet" data-v="stop">Terminar</button></div>`:`<button class="go" data-a="new">Nueva partida</button>`}
+<div class="row"><button class="x" data-a="view" data-v="hist">Historial</button><button class="x" data-a="view" data-v="help">Guía</button><button class="x" data-a="sheet" data-v="look">Apariencia</button></div>${newer?'<button data-a="reload">Hay una versión nueva: actualizar</button>':''}${hosted&&!installed()?'<button data-a="install">Instalar en el celu</button>':''}${offline?'<p class="dim sm" role="status" style="text-align:center">Lista para jugar sin conexión</p>':''}<button class="txt sm" data-a="view" data-v="log">${S.seen===VERSION?`Versión ${VERSION}`:`Novedades de la versión ${VERSION}`}</button></div>`},
 log(){return `<div class="top"><b></b><button data-a="view" data-v="home">Volver</button></div><h2>Versiones y cambios</h2><p class="dim">Estás usando la ${VERSION}.</p><div class="list">${CHANGES.map(x=>{const [y,m,d]=x.d.split('-');return `<section><h3>${x.v}, ${x.t}</h3><p class="dim sm" style="margin-bottom:6px">${+d}/${+m}/${y}</p>${ul(x.c)}</section>`}).join('')}</div>`},
 setup(){const n=S.sel.length,err=setupError();const tabs=['Jugadores','Roles','Guía y reglas'];
  return `<div class="top"><b>Nueva partida</b><button data-a="view" data-v="home">Salir</button></div>
@@ -426,7 +452,7 @@ const seg=(k,o)=>`<div class="opts">${Object.entries(o).map(([v,[t,d]])=>`<butto
 const sw=(k,t)=>`<label class="sw"><span>${t}</span><input id="c-${k}" type="checkbox" data-c="${k}" ${S.cfg[k]?'checked':''}></label>`;
 const tones=()=>Object.fromEntries(Object.entries(TONES).map(([k,t])=>[k,[t.n,t.d]]));
 const MODES={guided:['Guiado','Frases, datos secretos y explicaciones en cada paso'],immersive:['Inmersivo','Solo la frase y los nombres. Cada toque avanza solo']};
-const tabRules=()=>{const c=counts();return `<section><h3 style="margin-bottom:10px">Cómo querés conducir</h3>${seg('mode',MODES)}${sw('voice','La app lee cada frase en voz alta')}${S.cfg.mode==='immersive'?sw('amb','Viento de fondo durante la noche'):''}</section>
+const tabRules=()=>{const c=counts();return `<section><h3 style="margin-bottom:10px">Cómo querés conducir</h3>${seg('mode',MODES)}${sw('voice','Narrar por mí<small class="dim" style="display:block">El celu dice cada frase con su voz</small>')}${S.cfg.mode==='immersive'?sw('amb','Viento de fondo durante la noche'):''}</section>
 <section><h3>Estilo de la guía</h3><p class="dim sm" style="margin-bottom:10px">Lo podés cambiar en plena partida.</p>${seg('tone',tones())}<p class="say" style="font-size:23px;margin-top:16px">“${esc(TONES[S.cfg.tone].sleep[0])}”</p></section>
 ${S.cfg.deal==='cards'?`<section><h3 style="margin-bottom:10px">Mazo</h3>${seg('deck',{fr:['Francés','Picas, corazones, tréboles y diamantes'],es:['Español','Espadas, bastos, oros y copas']})}</section><section><h3 style="margin-bottom:10px">Cómo sabés quién es quién</h3>${seg('ident',{night:['En la primera noche','Marcás a cada uno cuando abre los ojos'],look:['Antes de empezar','Mirás todas las cartas y las anotás']})}</section>`:''}
 ${c.prostituta?`<section><h3 style="margin-bottom:10px">Qué hace la prostituta</h3>${seg('prost',PROST)}</section>`:''}
@@ -500,11 +526,13 @@ out(g){return bare(tap('adv','night',phrase(outL()),g.pending.length?'Tocá: hab
 };
 const flipIn=p=>peek?`<span class="say">${esc(role(p.role).n)}</span><p>${esc(rdesc(p.role))}</p>${team(p)==='mal'&&holders('asesino').length>1?`<p>Tus cómplices se reconocen de noche.</p>`:''}`:'Mantené apretado para ver tu rol';
 const SH={
+look(){const b=(k,o,cur,pic)=>`<div class="look">${Object.entries(o).map(([v,t])=>`<button data-a="${k}" data-v="${v}" data-${k}="${v}" aria-pressed="${cur===v}" class="${cur===v?'on':''}">${pic}<b>${t}</b></button>`).join('')}</div>`;
+ return `<div class="row"><h2 class="x">Apariencia</h2><button data-a="close">Listo</button></div><section><h3 style="margin-bottom:10px">Tono</h3>${b('color',COLORS,S.look.color,'<span class="sw3"><i></i><u></u></span>')}</section><section><h3 style="margin-bottom:10px">Estilo</h3>${b('ui',UIS,S.look.ui,'<span class="sh3"><i></i><u></u></span>')}</section><p class="dim sm">Se combinan como quieras. De día, cada tono tiene su propio amanecer.</p>`},
 rules(){const c=cfg(),g=S.view==='game'&&S.g,now=g&&g.phase==='night'&&g.steps[g.step]!=='sleep'?g.steps[g.step]:null,ord=[...Object.keys(ROLES),...c.custom.map(x=>x.id)],rs=ord.filter(x=>inPlay().includes(x)||x==='pueblo').sort((a,b)=>(b===now)-(a===now));
  return `<div class="row"><h2 class="x">Consultar reglas</h2><button data-a="close">Cerrar</button></div><section><h3>Qué hace cada rol</h3><div class="list guide">${rs.map(x=>`<details ${x===now?'open':''}><summary>${esc(role(x).n)}</summary><div style="padding-bottom:10px">${ul(roleInfo(x,c))}</div></details>`).join('')}</div></section><section><h3 style="margin-bottom:6px">Quién gana y cuándo</h3>${winRules(c)}</section><section><h3>¿Qué pasa si…?</h3><div class="list guide">${doubtsHTML(c)}</div></section><p class="dim sm">Según los roles y reglas de esta partida. No muestra quién tiene cada rol.</p><button data-a="view" data-v="help">Abrir la guía completa</button>`},
 install(){return `<div class="row"><h2 class="x">Instalar</h2><button data-a="close">Cerrar</button></div><p>Queda con su ícono, a pantalla completa, y funciona sin internet.</p><ol style="margin:0;padding-left:22px">${(ios?['Abrí esta página en Safari.','Tocá el botón Compartir.','Elegí «Agregar a inicio» y confirmá.','Abrila una vez desde el ícono nuevo, todavía con internet.']:['Abrí el menú del navegador (los tres puntos).','Elegí «Instalar app» o «Agregar a pantalla principal».','Confirmá y abrila desde el ícono nuevo.']).map(x=>`<li style="padding:6px 0">${x}</li>`).join('')}</ol>${ios?'<p class="dim sm">Instalala antes de cargar jugadores: en iPhone, la app instalada guarda sus datos aparte de Safari.</p>':''}`},
 players(){const g=S.g;return `<div class="row"><h2 class="x">Jugadores</h2><button data-a="close">Cerrar</button></div><p class="dim sm">Pantalla secreta. Si te equivocaste, corregí el estado acá.</p><div class="list">${g.players.map(p=>`<div class="row ${p.alive?'':'dead'}">${p.role?card(p.role):''}<div class="x"><h3>${esc(p.name)}</h3><p class="sm">${p.role?esc(role(p.role).n):'Sin rol'}${g.lovers.includes(p.id)?', enamorado':''}</p></div>${g.round?`<button data-a="life" data-v="${p.id}">${p.alive?'Eliminar':'Revivir'}</button>`:''}</div>`).join('')}</div>${g.log.length?`<details><summary>Lo que pasó hasta ahora</summary>${logHTML(g.log)}</details>`:''}`},
-menu(){return `<div class="row"><h2 class="x">Opciones</h2><button data-a="close">Cerrar</button></div><div class="opts"><button data-a="view" data-v="home">Ir al inicio<small>La partida queda guardada</small></button><button data-a="sheet" data-v="stop">Terminar<small>Cerrar esta partida</small></button></div><h3>Cómo conducís</h3><div class="opts">${Object.entries(MODES).map(([k,[a,b]])=>`<button data-a="mode" data-v="${k}" aria-pressed="${cfg().mode===k}" class="${cfg().mode===k?'on':''}">${a}<small>${b}</small></button>`).join('')}</div><label class="sw"><span>La app lee cada frase en voz alta</span><input id="g-voice" type="checkbox" data-c="voice" ${cfg().voice?'checked':''}></label><h3>Estilo de la guía</h3><div class="opts">${Object.entries(TONES).map(([k,t])=>`<button data-a="tone" data-v="${k}" aria-pressed="${cfg().tone===k}" class="${cfg().tone===k?'on':''}">${t.n}<small>${t.d}</small></button>`).join('')}</div><button data-a="wind">${wind?'Apagar el viento':'Poner sonido de viento'}</button><button data-a="sheet" data-v="players">Ver jugadores y roles</button><button data-a="view" data-v="help">Ver la guía de juego</button>`},
+menu(){return `<div class="row"><h2 class="x">Opciones</h2><button data-a="close">Cerrar</button></div><div class="opts"><button data-a="view" data-v="home">Ir al inicio<small>La partida queda guardada</small></button><button data-a="sheet" data-v="stop">Terminar<small>Cerrar esta partida</small></button></div><h3>Cómo conducís</h3><div class="opts">${Object.entries(MODES).map(([k,[a,b]])=>`<button data-a="mode" data-v="${k}" aria-pressed="${cfg().mode===k}" class="${cfg().mode===k?'on':''}">${a}<small>${b}</small></button>`).join('')}</div><label class="sw"><span>Narrar por mí<small class="dim" style="display:block">El celu dice cada frase con su voz</small></span><input id="g-voice" type="checkbox" data-c="voice" ${cfg().voice?'checked':''}></label><h3>Estilo de la guía</h3><div class="opts">${Object.entries(TONES).map(([k,t])=>`<button data-a="tone" data-v="${k}" aria-pressed="${cfg().tone===k}" class="${cfg().tone===k?'on':''}">${t.n}<small>${t.d}</small></button>`).join('')}</div><button data-a="wind">${wind?'Apagar el viento':'Poner sonido de viento'}</button><button data-a="sheet" data-v="look">Apariencia</button><button data-a="sheet" data-v="players">Ver jugadores y roles</button><button data-a="view" data-v="help">Ver la guía de juego</button>`},
 stop(){return `<h2>Terminar la partida</h2><p class="dim">Elegí cómo terminó para guardarla en el historial.</p>${Object.entries(WIN).filter(([k])=>k!=='solo'&&k!=='bufon'&&k!=='amor').map(([k,w])=>`<button data-a="stop" data-v="${k}">${w[0]}</button>`).join('')}<button data-a="drop">Salir sin guardar</button><button class="txt" data-a="close">Seguir jugando</button>`},
 replace(){return `<h2>Hay una partida en curso</h2><p>Si empezás otra, la actual se pierde y no queda en el historial.</p><button class="go" data-a="newok">Empezar otra</button><button data-a="close">Volver</button>`}
 };
@@ -514,7 +542,7 @@ replace(){return `<h2>Hay una partida en curso</h2><p>Si empezás otra, la actua
 const rescue=()=>{sheet=null;return `<h2 style="margin-top:20vh">Esta pantalla falló</h2><p>Podés volver un paso atrás o cerrar la partida. Los jugadores y el historial siguen guardados.</p><div class="foot">${undo.length?'<button class="go" data-a="undo">Volver un paso atrás</button>':''}<button data-a="drop">Cerrar la partida</button></div>`};
 const render=(keep=true)=>{const f=document.activeElement,fk=f?.id?'#'+CSS.escape(f.id):f?.dataset?.a?`[data-a="${f.dataset.a}"][data-v="${CSS.escape(f.dataset.v||'')}"]`:null,y=scrollY;
  if(S.view==='game'&&!S.g)S.view='home';
- const ph=S.view==='game'&&['dawn','avenge','day','vote','out'].includes(S.g.phase)?'day':S.view==='game'&&S.g.phase==='night'&&imm()?'dark':'night';document.documentElement.dataset.ph=ph;document.querySelector('meta[name=theme-color]').content=ph==='day'?'#ffcfb3':ph==='dark'?'#0d0308':'#2b0b1d';
+ const ph=S.view==='game'&&['dawn','avenge','day','vote','out'].includes(S.g.phase)?'day':S.view==='game'&&S.g.phase==='night'&&imm()?'dark':'night';Object.assign(document.documentElement.dataset,{ph,color:S.look.color,ui:S.look.ui});document.querySelector('meta[name=theme-color]').content=getComputedStyle(document.documentElement).getPropertyValue('--bg').trim();
  let html;try{html=V[S.view]()}catch(e){console.error(e);html=rescue()}
  app.innerHTML=html;
  if(sheet){const q=$('sheet');if(sheet!=='rules'||q.dataset.s!=='rules'||!dlg.open)q.innerHTML=SH[sheet]();if(q.dataset.s!==sheet)dlg.scrollTop=0;q.dataset.s=sheet;if(!dlg.open)dlg.showModal()}else if(dlg.open)dlg.close();
@@ -556,6 +584,7 @@ const A={
  who(v){const g=S.g,n=g.pool.filter(x=>x===g.steps[g.step]).length,w=g.who||[];g.who=w.includes(v)?w.filter(x=>x!==v):[...w,v].slice(-n);if(imm()&&g.who.length===n)return A.whook()},
  whook(){const g=S.g,r=g.steps[g.step],w=g.who;g.who=[];mark();w.forEach(i=>P(i).role=r);g.unk=g.unk.filter(x=>x!==r);if(imm()&&silent(r))stepOn();else g.just=r;return 0},
  pick(v){const g=S.g,r=g.steps[g.step];mark();if(!v)g.picks[r]=[];else if(r==='cupido'){const k=g.picks[r]||[];g.picks[r]=k.includes(v)?k.filter(x=>x!==v):[...k,v].slice(-2);if(!g.picks[r].length)delete g.picks[r]}else g.picks[r]=[v];if(imm()&&picked(r)&&!verdict(r)){stepOn();return 0}},
+ color(v){S.look.color=v},ui(v){S.look.ui=v},
  act(v){S.g.act=v},
  next(){mark();stepOn();return 0},
  adv(v){mark();advance(v);return 0},
