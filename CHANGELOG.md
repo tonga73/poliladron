@@ -1,5 +1,9 @@
 # Cambios
 
+## 1.7.1 (2027-01-02): Recarga sin parpadeo
+
+- Arreglo: al recargar la app se veía por un momento el tema Vino en lugar del elegido.
+
 ## 1.7.0 (2027-01-02): Apariencia
 
 - Tres tonos: Vino, Abismo y Medianoche, cada uno con su noche y su día.

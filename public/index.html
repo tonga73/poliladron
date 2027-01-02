@@ -6,6 +6,12 @@
 <title>Poliladron, modo Dios</title>
 <meta name="claude:search" content="App en español para el anfitrión de Poliladron, el juego de cartas también conocido como Mafia, Asesino, El pueblo duerme u Hombres Lobo. Registra jugadores, reparte roles, guía noches, días y votaciones con seis estilos de narración, con sorteo en la app o cartas físicas de mazo francés o español, y guarda el historial. De noche la pantalla es color vino y de día, durazno.">
 <meta name="theme-color" content="#2b0b1d">
+<script>
+/* Aplica el tema guardado antes del primer dibujo, para que no se vea otro al recargar */
+try{const s=JSON.parse(localStorage.getItem('poliladron-v1')),g=s&&s.view==='game'&&s.g,d=document.documentElement.dataset;
+ if(s&&s.look){d.color=s.look.color;d.ui=s.look.ui}
+ d.ph=g&&/^(dawn|avenge|day|vote|out)$/.test(g.phase)?'day':g&&g.phase==='night'&&g.cfg.mode==='immersive'?'dark':'night'}catch{}
+</script>
 <style>
 @font-face{font-family:Figtree;font-weight:400;font-display:swap;src:url(fonts/figtree-latin-400-normal.woff2) format('woff2')}
 @font-face{font-family:Figtree;font-weight:600;font-display:swap;src:url(fonts/figtree-latin-600-normal.woff2) format('woff2')}
@@ -26,7 +32,7 @@
 [data-ui=filo]{--r:2px;--rp:2px;--btn:transparent;--bd:var(--line);--sheet:0px;--hf:Figtree,system-ui,sans-serif;--hw:800}
 [data-ui=niebla]{--r:28px;--rp:26px;--btn:color-mix(in srgb,var(--ink) 9%,transparent);--bd:color-mix(in srgb,var(--ink) 16%,transparent);--sheet:32px;--hf:Gloock,Georgia,serif;--hw:400}
 *{box-sizing:border-box;min-width:0}
-html,body{margin:0;min-height:100%}
+html,body{margin:0;min-height:100%}html{background:var(--bg)}
 body{background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;transition:background .6s;overflow-x:clip;-webkit-tap-highlight-color:transparent}
 h1,h2,h3,p{margin:0}h1,h2,.say{font-family:var(--hf);font-weight:var(--hw);line-height:1.1}
 h2{font-size:32px}h3{font-size:17px;font-weight:800}
@@ -88,6 +94,7 @@ ul{margin:0;padding-left:20px}li{padding:3px 0}.guide summary{gap:8px}.guide sum
 .sh3{height:74px;display:grid;gap:7px;padding:12px;align-content:center}.sh3 i,.sh3 u{height:20px;border-radius:min(var(--r),20px);background:var(--btn);border:1.5px solid var(--bd)}.sh3 u{background:var(--ac);border-color:var(--ac)}[data-ui=filo] .sh3 u{clip-path:polygon(0 0,calc(100% - 7px) 0,100% 7px,100% 100%,7px 100%,0 calc(100% - 7px))}
 details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}
 </style>
+<script>document.querySelector('meta[name=theme-color]').content=getComputedStyle(document.documentElement).getPropertyValue('--bg').trim()</script>
 </head>
 <body>
 <main id="app"></main>
@@ -238,6 +245,7 @@ const WIN={pueblo:['Ganó el pueblo','No queda ningún asesino.'],mal:['Ganaron 
 /* ================= Versiones =================
    La más nueva arriba. Después de editar: npm run changelog */
 const CHANGES=[
+ {v:'1.7.1',d:'2027-01-02',t:'Recarga sin parpadeo',c:['Arreglo: al recargar la app se veía por un momento el tema Vino en lugar del elegido.']},
  {v:'1.7.0',d:'2027-01-02',t:'Apariencia',c:['Tres tonos: Vino, Abismo y Medianoche, cada uno con su noche y su día.','Tres estilos de botones y paneles: Suave, Filo y Niebla.','Se combinan libremente y se cambian también en plena partida.']},
  {v:'1.6.0',d:'2027-01-02',t:'Grupos, prostituta y versiones',c:['La prostituta puede frenar a todos los asesinos al visitar a cualquiera de ellos.','Grupos de jugadores: se guardan, se eligen con un toque y se actualizan.','Agregar, elegir y borrar jugadores de a uno o en lote, con opción de deshacer.','Arreglo: terminar la partida en la primera noche con cartas españolas congelaba la app.','Salir y terminar la partida es más directo, desde el menú o el inicio.','Registro de versiones y cambios dentro de la app.','Aviso en el inicio cuando hay una versión nueva, con botón para actualizar.']},
  {v:'1.5.0',d:'2027-01-02',t:'Consultar reglas',c:['Botón ? en toda la partida: qué hace cada rol, quién gana y qué pasa en los casos dudosos.','Las respuestas se adaptan a los roles y reglas elegidos.']},
