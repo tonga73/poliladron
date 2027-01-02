@@ -1,5 +1,16 @@
 # Cambios
 
+## 1.8.0 (2027-01-02): Sorteo, carnicero y policía
+
+- Pantalla de reglas más simple: reglas prearmadas, Mis reglas y un panel por tema.
+- El carnicero puede jugar con los asesinos, despertando con ellos o por separado. Opcional: que el policía lo descubra y que herede el poder de matar.
+- Reglas para hablar: si cada uno puede decir su rol, y qué anuncia Dios cuando alguien sale.
+- Si la prostituta visita al policía, puede quedar sin respuesta o recibir información falsa.
+- Sorteo Variado: sigue siendo azar, pero es menos probable repetir rol entre partidas.
+- Sorteo Azar puro: cada partida empieza de cero.
+- Los dos usan el generador de azar seguro del teléfono.
+- La pantalla de arranque de la app instalada pasa a casi negro.
+
 ## 1.7.1 (2027-01-02): Recarga sin parpadeo
 
 - Arreglo: al recargar la app se veía por un momento el tema Vino en lugar del elegido.
